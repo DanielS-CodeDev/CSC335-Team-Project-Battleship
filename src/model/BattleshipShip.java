@@ -131,7 +131,8 @@ public class BattleshipShip {
 	 * <p>Loops through the ship's {@link #spotsHit} array and prints the ship
 	 * with the first 2 letters of the ship's name in between []. If the ship is
 	 * hit at an index then [**] replaces the ship's name between the []. This
-	 * method is used for debugging purposes.</p>
+	 * method is used for debugging purposes. The start of the array is always
+	 * the origin.</p>
 	 * 
 	 * @author Daniel Shapiro
 	 * @return A String representation of the ship's current state.
