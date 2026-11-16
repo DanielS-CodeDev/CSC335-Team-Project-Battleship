@@ -24,10 +24,9 @@ public class BattleshipShip {
 	/**
 	 * Hold's the single point 'origin' that the ship is anchored at.
 	 * 
-	 * <p>The origin of the ship should be one end of the ship and should be
-	 * consistent across all ships. Recommended for consistency is that the 
-	 * origin is the end of the ship. The origin represents the 0th index of the
-	 * {@link #spotsHit} array.</p>
+	 * <p>The origin point is always mapped to the 0th index of the
+	 * {@link #spotHit} array. The origin should always be an end of a ship and
+	 * never the middle of a ship.</p>
 	 */
 	private int[] originPoint;
 	
@@ -65,7 +64,7 @@ public class BattleshipShip {
 	public void hitShip(int[] coord) {
 		
 		int x = coord[0]; int y = coord[1]; // x and y coord of the shot
-		int origX = originPoint[0]; int origY = originPoint[0];
+		int origX = originPoint[0]; int origY = originPoint[1];
 		int hitIndex; // index of the array that the ship is shot
 		
 		// If the origin y is the same as the coord y, means ship horiz
