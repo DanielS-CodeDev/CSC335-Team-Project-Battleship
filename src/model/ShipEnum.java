@@ -5,6 +5,7 @@ package model;
  * which can be retrieved by a simple getter method.
  * 
  * @author Daniel Shapiro
+ * @version 1.0
  */
 public enum ShipEnum {
 	CARRIER(5),

@@ -1,7 +1,14 @@
 package model;
 
 
-
+/**
+ * Ship object. Uses the {@link model.ShipEnum} class to know the name and
+ * length of the ship. Class has many simple getters and a method to hit the
+ * ship at a valid coordinate.
+ * 
+ * @author Daniel Shapiro
+ * @verion 1.0
+ */
 public class BattleshipShip {
 	
 	/**
@@ -10,12 +17,17 @@ public class BattleshipShip {
 	private String shipName;
 	
 	/**
-	 * Length of the ship
+	 * Length of the ship.
 	 */
 	private int shipLen;
 	
 	/**
 	 * Hold's the single point 'origin' that the ship is anchored at.
+	 * 
+	 * <p>The origin of the ship should be one end of the ship and should be
+	 * consistent across all ships. Recommended for consistency is that the 
+	 * origin is the end of the ship. The origin represents the 0th index of the
+	 * {@link #spotsHit} array.</p>
 	 */
 	private int[] originPoint;
 	
@@ -24,7 +36,14 @@ public class BattleshipShip {
 	 */
 	private boolean[] spotsHit;
 
-	
+	/**
+	 * Constructor of the ship class that defines the fields of the class.
+	 * 
+	 * @author Daniel Shapiro
+	 * @param shipType A ShipEnum that hold's the ships name and length.
+	 * @param origin An integer array of length 2 which should represent one end
+	 * of the ship. 
+	 */
 	public BattleshipShip(ShipEnum shipType, int[] origin) {
 		this.shipName = shipType.name();
 		this.shipLen = shipType.getShipLen();
@@ -86,14 +105,38 @@ public class BattleshipShip {
 		return true;
 	}
 	
+	/**
+	 * Get's the ships name.
+	 * 
+	 * @author Daniel Shapiro 
+	 * @return A String of the ship's name in all CAPs.
+	 */
 	public String getShipName() {
 		return this.shipName;
 	}
 	
+	/**
+	 * Get's the [x, y] coordinate of the origin of the ship.
+	 * 
+	 * @author Daniel Shapiro
+	 * @return An integer array of length 2 that returns the [x, y] coordinate
+	 * origin of the ship.
+	 */
 	public int[] getOriginPoint() {
 		return this.originPoint;
 	}
 	
+	/**
+	 * Creates a String representation of the current state of the ship.
+	 * 
+	 * <p>Loops through the ship's {@link #spotsHit} array and prints the ship
+	 * with the first 2 letters of the ship's name in between []. If the ship is
+	 * hit at an index then [**] replaces the ship's name between the []. This
+	 * method is used for debugging purposes.</p>
+	 * 
+	 * @author Daniel Shapiro
+	 * @return A String representation of the ship's current state.
+	 */
 	public String toString() {
 		String shipStr = "";
 		String shipAbbrev = this.shipName.substring(0, 2);
@@ -105,7 +148,7 @@ public class BattleshipShip {
 			}
 			
 			else {
-				shipStr += "[" + shipAbbrev + "]";
+				shipStr += "[" + shipAbbrev + "]"; // when ship is not hit
 			}
 		}
 		return shipStr;
