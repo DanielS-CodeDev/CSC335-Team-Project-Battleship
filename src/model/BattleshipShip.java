@@ -176,7 +176,11 @@ public class BattleshipShip {
 		if (spotsHit[hitIndex]) {
 			return "[**]";
 		}
-		return this.shipName.substring(0, 2);
+		return "[" + this.shipName.substring(0, 2) + "]";
 		
+	}
+	
+	public int getShipLen() {
+		return this.shipLen;
 	}
 }

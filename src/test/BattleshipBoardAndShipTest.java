@@ -257,5 +257,18 @@ public class BattleshipBoardAndShipTest {
 		
 		testBoard.printShipBoard();
 		
+		int[] origin1 = {9, 8};
+		
+		boolean placed1 = testBoard.placeShip(ShipEnum.DESTROYER, origin1, OrientationEnum.NORTH); 
+		
+		assertEquals(true, placed1);
+		testBoard.printShipBoard();
+		
+		int[] origin2 = {9, 9};
+		boolean placed2 = testBoard.placeShip(ShipEnum.BATTLESHIP, origin2, OrientationEnum.NORTH); 
+		
+		assertEquals(false, placed2);
+		
+		testBoard.printShipBoard();
 	}
 }
