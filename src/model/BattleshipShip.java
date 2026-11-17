@@ -1,13 +1,12 @@
 package model;
 
-
 /**
  * Ship object. Uses the {@link model.ShipEnum} class to know the name and
  * length of the ship. Class has many simple getters and a method to hit the
  * ship at a valid coordinate.
  * 
  * @author Daniel Shapiro
- * @verion 1.0
+ * @verion 2.0
  */
 public class BattleshipShip {
 	
@@ -34,6 +33,11 @@ public class BattleshipShip {
 	 * Boolean array: True ship was hit at the index spot, false it was not.
 	 */
 	private boolean[] spotsHit;
+	
+	/**
+	 * Hold's the ships orientation: NORTH, EAST, SOUTH, WEST from the origin
+	 */
+	private OrientationEnum direction;
 
 	/**
 	 * Constructor of the ship class that defines the fields of the class.
@@ -43,11 +47,12 @@ public class BattleshipShip {
 	 * @param origin An integer array of length 2 which should represent one end
 	 * of the ship. 
 	 */
-	public BattleshipShip(ShipEnum shipType, int[] origin) {
+	public BattleshipShip(ShipEnum shipType, int[] origin, OrientationEnum direction) {
 		this.shipName = shipType.name();
 		this.shipLen = shipType.getShipLen();
 		this.originPoint = origin;
 		this.spotsHit = new boolean[this.shipLen];
+		this.direction = direction;
 	}
 	
 	/**
@@ -115,6 +120,27 @@ public class BattleshipShip {
 	}
 	
 	/**
+	 * Getter of the ship's length.
+	 * 
+	 * @author Daniel Shapiro
+	 * @return An integer of the ship's length.
+	 */
+	public int getShipLen() {
+		return this.shipLen;
+	}
+	
+	/**
+	 * Getter of the ship's orientation.
+	 * 
+	 * @author Daniel Shapiro
+	 * @return An OrientationEnum of the ship's orientation, either NORTH, EAST
+	 * SOUTH, WEST.
+	 */
+	public OrientationEnum getShipOrientation() {
+		return this.direction;
+	}
+	
+	/**
 	 * Get's the [x, y] coordinate of the origin of the ship.
 	 * 
 	 * @author Daniel Shapiro
@@ -154,6 +180,28 @@ public class BattleshipShip {
 		return shipStr;
 	}
 	
+	/**
+	 * Determines if two ship's are equal by testing if they have the same name.
+	 * 
+	 * @author Daniel Shapiro
+	 * @param obj An Object that is used to test for equality.
+	 * @return A boolean, false if object is not a {@link #BattleshipShip} or
+	 * it does not have the same name of the current instance. True if both
+	 * have the same name.
+	 */
+	public boolean equals(Object obj) {
+		
+		if (!(obj instanceof BattleshipShip)) {
+			return false;
+		}
+		
+		// Cast the object to a BattleshipShip
+		BattleshipShip otherShipObj = (BattleshipShip) obj;
+		
+		// Determine if both ships have the same name
+		return this.getShipName().equals(otherShipObj.getShipName());
+	}
+	
 	public String getCellStr(int[] coord) {
 		
 		int x = coord[0]; int y = coord[1]; // x and y coord of the shot
@@ -178,9 +226,5 @@ public class BattleshipShip {
 		}
 		return "[" + this.shipName.substring(0, 2) + "]";
 		
-	}
-	
-	public int getShipLen() {
-		return this.shipLen;
 	}
 }

@@ -44,7 +44,7 @@ public class BattleshipBoardAndShipTest {
 		
 		int[] origin = {0, 0};
 
-		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin);
+		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH );
 		System.out.println("TEST CASE 1:\n" + testShip.toString());
 		assertEquals(false, testShip.isSunk());
 	}
@@ -62,7 +62,7 @@ public class BattleshipBoardAndShipTest {
 		
 		int[] origin = {0, 0};
 		int[] hit1 = {0, 0}; int[] hit2 = {4, 0}; int[] hit3 = {2, 0};
-		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin);
+		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
 		System.out.println("TEST CASE 2.1:\n" + testShip.toString());
 		
 		testShip.hitShip(hit1);
@@ -89,7 +89,7 @@ public class BattleshipBoardAndShipTest {
 	public void test2_2() {
 		
 		int[] origin = {0, 0};
-		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin);
+		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
 		System.out.println("TEST CASE 2.2:\n" + testShip.toString());
 		
 		for (int i = 0; i < 5; ++i) {
@@ -116,7 +116,7 @@ public class BattleshipBoardAndShipTest {
 		
 		int[] origin = {0, 0};
 		int[] hit1 = {0, 0}; int[] hit2 = {0, 2}; int[] hit3 = {0, 4};
-		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin);
+		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
 		System.out.println("TEST CASE 2.3:\n" + testShip.toString());
 		
 		testShip.hitShip(hit1);
@@ -143,7 +143,7 @@ public class BattleshipBoardAndShipTest {
 	public void test2_4() {
 		
 		int[] origin = {0, 0};
-		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin);
+		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
 		System.out.println("TEST CASE 2.4:\n" + testShip.toString());
 		
 		for (int i = 0; i < 5; ++i) {
@@ -170,7 +170,7 @@ public class BattleshipBoardAndShipTest {
 	public void test2_5() {
 		
 		int[] origin = {4, 7};
-		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin);
+		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
 		System.out.println("TEST CASE 2.5:\n" + testShip.toString());
 		
 		for (int i = 3; i < 8; ++i) {
@@ -196,7 +196,7 @@ public class BattleshipBoardAndShipTest {
 	public void test2_6() {
 		
 		int[] origin = {8, 7};
-		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin);
+		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
 		System.out.println("TEST CASE 2.6:\n" + testShip.toString());
 		
 		for (int i = 4; i < 9; ++i) {
@@ -218,14 +218,14 @@ public class BattleshipBoardAndShipTest {
 	public void test3() {
 		
 		int[] origin = {0, 0};
-		BattleshipShip testShip1 = new BattleshipShip(ShipEnum.CARRIER, origin);
+		BattleshipShip testShip1 = new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
 		BattleshipShip testShip2 = new 
-									BattleshipShip(ShipEnum.BATTLESHIP, origin);
-		BattleshipShip testShip3 = new BattleshipShip(ShipEnum.CRUSIER, origin);
+									BattleshipShip(ShipEnum.BATTLESHIP, origin, OrientationEnum.NORTH);
+		BattleshipShip testShip3 = new BattleshipShip(ShipEnum.CRUSIER, origin, OrientationEnum.NORTH);
 		BattleshipShip testShip4 = 
-								 new BattleshipShip(ShipEnum.SUBMARINE, origin);
+								 new BattleshipShip(ShipEnum.SUBMARINE, origin, OrientationEnum.NORTH);
 		BattleshipShip testShip5 = 
-								 new BattleshipShip(ShipEnum.DESTROYER, origin);
+								 new BattleshipShip(ShipEnum.DESTROYER, origin, OrientationEnum.NORTH);
 
 		assertEquals("CARRIER", testShip1.getShipName());
 		assertEquals("BATTLESHIP", testShip2.getShipName());
@@ -242,33 +242,136 @@ public class BattleshipBoardAndShipTest {
 	public void test4() {
 		
 		int[] origin = {2,3};
-		BattleshipShip testShip = new BattleshipShip(ShipEnum.CARRIER, origin);
+		BattleshipShip testShip = new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
 		assertEquals(origin, testShip.getOriginPoint());
 	}
 	
-	
 	/**
-	 * Test Case 5: 
+	 * Test Case 5: Test's
+	 * @author Daniel Shapiro
 	 */
 	@Test
 	public void test5() {
 		
+		int[] origin = {2,3};
+		BattleshipShip testShip1 = new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
+		BattleshipShip testShip2 = new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
+		BattleshipShip testShip3 = new BattleshipShip(ShipEnum.BATTLESHIP, origin, OrientationEnum.NORTH);
+		
+		assertEquals(true, testShip1.equals(testShip2));
+		assertEquals(true, testShip2.equals(testShip1));
+		assertEquals(false, testShip2.equals(testShip3));
+	}
+	
+	/**
+	 * Test Case 5.1: Test's
+	 * @author Daniel Shapiro
+	 */
+	@SuppressWarnings("unlikely-arg-type")
+	@Test
+	public void test5_1() {
+		
+		int[] origin = {2,3};
+		BattleshipShip testShip1 = new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
+		String str = "NOT A SHIP";
+		
+		assertEquals(false, testShip1.equals(str));
+		assertEquals(false, testShip1.equals(null));
+	}
+	
+	
+	/**
+	 * Test Case 6: Test's the
+	 * {@link model.BattleShipBoard#placeShip(ShipEnum, int[], direction}
+	 * method when a new ship wants to be placed on top of another.
+	 * @author Daniel Shapiro
+	 */
+	@Test
+	public void test6() {
+		
 		BattleshipBoard testBoard = new BattleshipBoard();
 		
+		System.out.println("TEST CASE 6: ");
 		testBoard.printShipBoard();
 		
 		int[] origin1 = {9, 8};
-		
-		boolean placed1 = testBoard.placeShip(ShipEnum.DESTROYER, origin1, OrientationEnum.NORTH); 
-		
-		assertEquals(true, placed1);
+		boolean placed1 = testBoard.placeShip(ShipEnum.DESTROYER, origin1,
+													OrientationEnum.NORTH); 
+		assertEquals(true, placed1); // first ship placement
 		testBoard.printShipBoard();
 		
 		int[] origin2 = {9, 9};
-		boolean placed2 = testBoard.placeShip(ShipEnum.BATTLESHIP, origin2, OrientationEnum.NORTH); 
+		boolean placed2 = testBoard.placeShip(ShipEnum.BATTLESHIP, origin2,
+													OrientationEnum.NORTH); 
+		assertEquals(false, placed2); // second ship placed
+		testBoard.printShipBoard();
+	}
+	
+	/**
+	 * Test Case 6.1:Test's the
+	 * {@link model.BattleShipBoard#placeShip(ShipEnum, int[], direction}
+	 * method when a ship of the same name wants to be placed somewhere new.
+	 * @author Daniel Shapiro
+	 */
+	@Test
+	public void test6_1() {
 		
-		assertEquals(false, placed2);
+		BattleshipBoard testBoard = new BattleshipBoard();
 		
+		System.out.println("TEST CASE 6.1: ");
+		testBoard.printShipBoard();
+		
+		int[] origin1 = {9, 8};
+		boolean placed1 = testBoard.placeShip(ShipEnum.DESTROYER, origin1,
+													OrientationEnum.NORTH); 
+		assertEquals(true, placed1);
+		testBoard.printShipBoard();
+		
+		int[] origin2 = {5, 5}; // New origin to move the ship to
+		boolean placed2 = testBoard.placeShip(ShipEnum.DESTROYER, origin2,
+													OrientationEnum.NORTH); 
+		assertEquals(true, placed2);
+		testBoard.printShipBoard();
+	}
+	
+	/**
+	 * Test Case 6.2:Test's the
+	 * {@link model.BattleShipBoard#placeShip(ShipEnum, int[], direction}
+	 * method when 5 different ships do not overlap and are different.
+	 * @author Daniel Shapiro
+	 */
+	@Test
+	public void test6_2() {
+		
+		BattleshipBoard testBoard = new BattleshipBoard();
+		
+		System.out.println("TEST CASE 6.2: ");
+		testBoard.printShipBoard();
+		
+		int[] origin1 = {0, 9};
+		boolean placed1 = testBoard.placeShip(ShipEnum.CARRIER, origin1,
+													OrientationEnum.NORTH); 
+		assertEquals(true, placed1);
+
+		int[] origin2 = {1, 9}; // New origin to move the ship to
+		boolean placed2 = testBoard.placeShip(ShipEnum.BATTLESHIP, origin2,
+													OrientationEnum.NORTH); 
+		assertEquals(true, placed2);
+		
+		int[] origin3 = {2, 9}; // New origin to move the ship to
+		boolean placed3 = testBoard.placeShip(ShipEnum.CRUSIER, origin3,
+													OrientationEnum.NORTH); 
+		assertEquals(true, placed3);
+		
+		int[] origin4 = {3, 9}; // New origin to move the ship to
+		boolean placed4 = testBoard.placeShip(ShipEnum.SUBMARINE, origin4,
+													OrientationEnum.NORTH); 
+		assertEquals(true, placed4);
+		
+		int[] origin5 = {4, 9}; // New origin to move the ship to
+		boolean placed5 = testBoard.placeShip(ShipEnum.DESTROYER, origin5,
+													OrientationEnum.NORTH); 
+		assertEquals(true, placed5);
 		testBoard.printShipBoard();
 	}
 }

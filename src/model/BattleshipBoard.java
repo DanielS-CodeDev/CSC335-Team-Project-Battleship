@@ -11,7 +11,7 @@ public class BattleshipBoard {
 	
 	private char[][] hitMap; 
 	
-	private ArrayList<BattleshipShip> allPlayerShips;
+	private ArrayList<BattleshipShip> allPlayerShips = new ArrayList<>();
 	
 	
 	public BattleshipBoard() {
@@ -47,62 +47,42 @@ public class BattleshipBoard {
 	
 	// Will need to make sure the ship is not already placed
 	// return false when the ship is not placed?
+	// Only equal by same name
 	
 	public boolean placeShip(ShipEnum shipType, int[] origin, OrientationEnum direction) {
 		
-		// First check if the ship is in the ship list if so remove curr ship and place it new
-		
-		
-		// If not in ship list place it at origin following the direction
-		
 		// Create the ship
+		BattleshipShip newShip = new BattleshipShip(shipType, origin, direction);
 		
-		BattleshipShip newShip = new BattleshipShip(shipType, origin);
+		// First check if the ship is in the ship list if so remove curr ship and place it new
+		if (this.allPlayerShips.contains(newShip)) {
+			
+			int sameTypeShipIndex = this.allPlayerShips.indexOf(newShip);
+			BattleshipShip sameTypeShip = this.allPlayerShips.get(sameTypeShipIndex);
+			
+			// Remove the ship by placing null over references
+			removeShip(sameTypeShip);
+			
+			// Remove ship from the allPlayerShips list
+			this.allPlayerShips.remove(sameTypeShipIndex);
+		}
+		
+		
 		
 		int newShipLen = newShip.getShipLen();
 		
-		ArrayList<int[]> shipCoord = new ArrayList<>();
+		ArrayList<int[]> shipCoordList = getCoordList(newShipLen, origin, direction);
 		
-		// loop through ship len
-		for (int i = 0; i < newShipLen; ++i) {
-			
-			int[] newCoord = new int[2];
-			
-			if (direction.name().equals("NORTH")) {
-				
-				newCoord[0] = origin[0];
-				newCoord[1] = origin[1] - i;
-				
-			}
-			shipCoord.add(newCoord); 
-		}
-		
-		// -- remove later prints coordinates
-		for (int i = 0; i < newShipLen; ++i) {
-			int[] test = shipCoord.get(i);
-			System.out.println(test[0] + ", " + test[1]);
-		}
-		
-		// Have a look to see if a ship is already in place yet
-		if (isShipInTheWay(newShipLen, shipCoord)) {
-			
-			System.out.println("SHIP IN THE WAY");
+		// Ensure that there is no ship in the way
+		if (isShipInTheWay(newShipLen, shipCoordList)) {
 			return false; // a ship was in the way
 		}
 		
+		// Add ship reference to each coordinate cell 
+		setCells(newShipLen, shipCoordList, newShip);
 		
-		
-		// loop through the coord array to add ship references
-		for (int i = 0; i < newShipLen; ++i) {
-			int[] shipCellCoord = shipCoord.get(i);
-			
-			int colInt = shipCellCoord[0];
-			int rowInt = shipCellCoord[1];
-			
-			ArrayList<BattleshipShip> rowArr = this.shipGrid.get(rowInt);
-			rowArr.set(colInt, newShip);
-		}
-		
+		// Add Ship to the list of currently placed ships
+		this.allPlayerShips.add(newShip);
 		
 		return true; // ship was successfully placed
 	}
@@ -113,17 +93,19 @@ public class BattleshipBoard {
 	 * based on the new possible coordinates. 
 	 * 
 	 * @author Daniel Shapiro
-	 * @param shipLen
-	 * @param shipCoord
-	 * @return
+	 * @param shipLen An integer that is the length of the ship.
+	 * @param shipCoordList An {@code ArrayList<int[]>} of the possible coordinates
+	 * on the board the ship will lay.
+	 * @return A boolean, true that a ship is in the way of the new possible
+	 * placement, false otherwise.
 	 */
-	private boolean isShipInTheWay(int shipLen, ArrayList<int[]> shipCoord) {
+	private boolean isShipInTheWay(int shipLen, ArrayList<int[]> shipCoordList) {
 		
 		// Loop through the list of possible coordinate placements
 		for (int i = 0; i < shipLen; ++i) {
 			
 			// Get the row and col of the cell
-			int[] shipCellCoord = shipCoord.get(i);
+			int[] shipCellCoord = shipCoordList.get(i);
 			int colInt = shipCellCoord[0]; int rowInt = shipCellCoord[1];
 			
 			// Get the specific row
@@ -135,6 +117,50 @@ public class BattleshipBoard {
 			}
 		}
 		return false; // A ship is not in the way
+	}
+	
+	private ArrayList<int[]> getCoordList(int shipLen, int[] origin, OrientationEnum direction) {
+		ArrayList<int[]> shipCoordList = new ArrayList<>();
+		
+		// loop through ship len
+		for (int i = 0; i < shipLen; ++i) {
+			
+			int[] newCoord = new int[2];
+			
+			if (direction.name().equals("NORTH")) {
+				
+				newCoord[0] = origin[0];
+				newCoord[1] = origin[1] - i;
+				
+			}
+			shipCoordList.add(newCoord); 
+		}
+		return shipCoordList;
+	}
+	
+	private void removeShip(BattleshipShip ship) {
+		
+		int shipLen = ship.getShipLen();
+		int[] origin = ship.getOriginPoint();
+		OrientationEnum direction = ship.getShipOrientation();
+		
+		ArrayList<int[]> coordList = getCoordList(shipLen, origin, direction);
+		setCells(shipLen, coordList, null); // set cells to null to remove ship
+		
+	}
+	
+	private void setCells(int shipLen, ArrayList<int[]> coordList, BattleshipShip ship) {
+		
+		// loop shipCoordList and place a reference for ship at each cell
+		for (int i = 0; i < shipLen; ++i) {
+			int[] shipCellCoord = coordList.get(i);
+			
+			int colInt = shipCellCoord[0];
+			int rowInt = shipCellCoord[1];
+			
+			ArrayList<BattleshipShip> rowArr = this.shipGrid.get(rowInt);
+			rowArr.set(colInt, ship);
+		}
 	}
 	
 	
