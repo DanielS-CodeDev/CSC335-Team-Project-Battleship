@@ -153,4 +153,30 @@ public class BattleshipShip {
 		}
 		return shipStr;
 	}
+	
+	public String getCellStr(int[] coord) {
+		
+		int x = coord[0]; int y = coord[1]; // x and y coord of the shot
+		int origX = originPoint[0]; int origY = originPoint[1];
+		int hitIndex; // index of the array that the ship is shot
+		
+		// If the origin y is the same as the coord y, means ship horiz
+		if ( origY == y ) {
+			
+			// Get the distance from the origin and the hit coord x value
+			hitIndex = Math.abs(origX - x);
+		}
+		
+		// Means the ship is vertical 
+		else {
+			// Get the distance from the origin and the hit coord y value
+			hitIndex = Math.abs(origY - y);
+		}
+		
+		if (spotsHit[hitIndex]) {
+			return "[**]";
+		}
+		return this.shipName.substring(0, 2);
+		
+	}
 }

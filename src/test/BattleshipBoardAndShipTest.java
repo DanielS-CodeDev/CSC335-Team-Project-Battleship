@@ -5,6 +5,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import org.junit.Test;
 
+import model.BattleshipBoard;
 import model.BattleshipShip;
 import model.OrientationEnum;
 import model.ShipEnum;
@@ -243,5 +244,18 @@ public class BattleshipBoardAndShipTest {
 		int[] origin = {2,3};
 		BattleshipShip testShip = new BattleshipShip(ShipEnum.CARRIER, origin);
 		assertEquals(origin, testShip.getOriginPoint());
+	}
+	
+	
+	/**
+	 * Test Case 5: 
+	 */
+	@Test
+	public void test5() {
+		
+		BattleshipBoard testBoard = new BattleshipBoard();
+		
+		testBoard.printShipBoard();
+		
 	}
 }
