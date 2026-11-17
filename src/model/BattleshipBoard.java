@@ -43,7 +43,7 @@ public class BattleshipBoard {
 	private ArrayList<BattleshipShip> allPlayerShips = new ArrayList<>();
 	
 	/**
-	 * Constructor of the class. 
+	 * Constructor of the board class. 
 	 * 
 	 * <p>Defines the player's ship board by calling the
 	 * {@link #createShipBoard()} method and the hit map by calling the

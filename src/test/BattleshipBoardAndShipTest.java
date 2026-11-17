@@ -1,11 +1,6 @@
 package test;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.fail;
-
 import java.util.ArrayList;
-
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
 import org.junit.Test;
 
 import model.BattleshipBoard;
@@ -16,6 +11,8 @@ import model.ShipEnum;
 /**
  * Test's the {@link model.BattleshipBoard} & {@link model.BattleshipShip}
  * classes.
+ * 
+ * <p>Both classes have 100% code coverage as of 11/17/26.</p>
  * 
  * @author Daniel Shapiro
  * @version 1.0
@@ -50,6 +47,9 @@ public class BattleshipBoardAndShipTest {
 	/**
 	 * Test Case 2: Test's the {@link model.BattleshipShip#isSunk()} method when
 	 * the ship has not been hit yet.
+	 * 
+	 * <p>Orientation of the ship does not affect test case.</p>
+	 * 
 	 * @author Daniel Shapiro
 	 */
 	@Test
@@ -57,7 +57,8 @@ public class BattleshipBoardAndShipTest {
 		
 		int[] origin = {0, 0};
 
-		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH );
+		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin, 
+														OrientationEnum.NORTH );
 		System.out.println("TEST CASE 1:\n" + testShip.toString());
 		assertEquals(false, testShip.isSunk());
 	}
@@ -67,7 +68,8 @@ public class BattleshipBoardAndShipTest {
 	 * when the ship is horizontal and has been hit both ends and the center.
 	 * 
 	 * <p>At the end the hit should look like: [**][CA][**][CA][**].
-	 * Ship hit from left to right when the origin is at the left.</p>
+	 * Ship hit from left to right when the origin is at the left.
+	 * Orientation of the ship does not affect test case.</p>
 	 * @author Daniel Shapiro
 	 */
 	@Test
@@ -75,7 +77,8 @@ public class BattleshipBoardAndShipTest {
 		
 		int[] origin = {0, 0};
 		int[] hit1 = {0, 0}; int[] hit2 = {4, 0}; int[] hit3 = {2, 0};
-		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
+		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin,
+														OrientationEnum.NORTH);
 		System.out.println("TEST CASE 2.1:\n" + testShip.toString());
 		
 		testShip.hitShip(hit1);
@@ -95,14 +98,16 @@ public class BattleshipBoardAndShipTest {
 	 * when the whole ship is hit horizontally.
 	 * 
 	 * <p>At the end the hit should look like: [**][**][**][**][**]
-	 * Ship hit from left to right when origin is at the left.</p>
+	 * Ship hit from left to right when origin is at the left.
+	 * Orientation of the ship does not affect test case.</p>
 	 * @author Daniel Shapiro
 	 */
 	@Test
 	public void test2_2() {
 		
 		int[] origin = {0, 0};
-		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
+		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin,
+														OrientationEnum.NORTH);
 		System.out.println("TEST CASE 2.2:\n" + testShip.toString());
 		
 		for (int i = 0; i < 5; ++i) {
@@ -121,7 +126,8 @@ public class BattleshipBoardAndShipTest {
 	 * when the ship is vertically and has been hit both ends and the center.
 	 * 
 	 * <p>At the end the hit should look like: [**][CA][**][CA][**]
-	 * Ship hit from top to bottom when origin is at the top..</p>
+	 * Ship hit from top to bottom when origin is at the top.
+	 * Orientation of the ship does not affect test case.</p>
 	 * @author Daniel Shapiro
 	 */
 	@Test
@@ -129,7 +135,8 @@ public class BattleshipBoardAndShipTest {
 		
 		int[] origin = {0, 0};
 		int[] hit1 = {0, 0}; int[] hit2 = {0, 2}; int[] hit3 = {0, 4};
-		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
+		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin,
+														OrientationEnum.NORTH);
 		System.out.println("TEST CASE 2.3:\n" + testShip.toString());
 		
 		testShip.hitShip(hit1);
@@ -149,14 +156,16 @@ public class BattleshipBoardAndShipTest {
 	 * when the whole ship is hit vertically.
 	 * 
 	 * <p>At the end the hit should look like: [**][**][**][**][**]
-	 * Ship hit from top to bottom when origin is at the top.</p>
+	 * Ship hit from top to bottom when origin is at the top.
+	 * Orientation of the ship does not affect test case.</p>
 	 * @author Daniel Shapiro
 	 */
 	@Test
 	public void test2_4() {
 		
 		int[] origin = {0, 0};
-		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
+		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin,
+														OrientationEnum.NORTH);
 		System.out.println("TEST CASE 2.4:\n" + testShip.toString());
 		
 		for (int i = 0; i < 5; ++i) {
@@ -175,7 +184,8 @@ public class BattleshipBoardAndShipTest {
 	 * when the whole ship is hit vertically.
 	 * 
 	 * <p>Test when the ship origin is not [0,0] and the ship is hit from top to
-	 * bottom when the origin is at the bottom. [**][**][**][**][**]</p>
+	 * bottom when the origin is at the bottom. [**][**][**][**][**]
+	 * Orientation of the ship does not affect test case.</p>
 	 * 
 	 * @author Daniel Shapiro
 	 */
@@ -183,7 +193,8 @@ public class BattleshipBoardAndShipTest {
 	public void test2_5() {
 		
 		int[] origin = {4, 7};
-		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
+		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin,
+														OrientationEnum.NORTH);
 		System.out.println("TEST CASE 2.5:\n" + testShip.toString());
 		
 		for (int i = 3; i < 8; ++i) {
@@ -202,14 +213,16 @@ public class BattleshipBoardAndShipTest {
 	 * when the whole ship is hit horizontal.
 	 * 
 	 * <p>Test when the ship origin is not [0,0] and the ship is hit from left
-	 * to right when the origin is at the right. [**][**][**][**][**]</p>
+	 * to right when the origin is at the right. [**][**][**][**][**]
+	 * Orientation of the ship does not affect test case.</p>
 	 * @author Daniel Shapiro
 	 */
 	@Test
 	public void test2_6() {
 		
 		int[] origin = {8, 7};
-		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
+		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin,
+														OrientationEnum.NORTH);
 		System.out.println("TEST CASE 2.6:\n" + testShip.toString());
 		
 		for (int i = 4; i < 9; ++i) {
@@ -225,20 +238,28 @@ public class BattleshipBoardAndShipTest {
 	
 	/**
 	 * Test Case 3: Test's {@link model.BattleshipShip#getShipName()} method.
+	 * 
+	 * <p>Orientation of the ship does not affect test case.</p>
+	 * 
 	 * @author Daniel Shapiro
 	 */
 	@Test
 	public void test3() {
 		
 		int[] origin = {0, 0};
-		BattleshipShip testShip1 = new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
+		BattleshipShip testShip1 = new BattleshipShip(ShipEnum.CARRIER, origin, 
+														OrientationEnum.NORTH);
 		BattleshipShip testShip2 = new 
-									BattleshipShip(ShipEnum.BATTLESHIP, origin, OrientationEnum.NORTH);
-		BattleshipShip testShip3 = new BattleshipShip(ShipEnum.CRUSIER, origin, OrientationEnum.NORTH);
+									BattleshipShip(ShipEnum.BATTLESHIP, origin, 
+														OrientationEnum.NORTH);
+		BattleshipShip testShip3 = new BattleshipShip(ShipEnum.CRUSIER, origin, 
+														OrientationEnum.NORTH);
 		BattleshipShip testShip4 = 
-								 new BattleshipShip(ShipEnum.SUBMARINE, origin, OrientationEnum.NORTH);
+								 new BattleshipShip(ShipEnum.SUBMARINE, origin, 
+										 				OrientationEnum.NORTH);
 		BattleshipShip testShip5 = 
-								 new BattleshipShip(ShipEnum.DESTROYER, origin, OrientationEnum.NORTH);
+								 new BattleshipShip(ShipEnum.DESTROYER, origin, 
+										 				OrientationEnum.NORTH);
 
 		assertEquals("CARRIER", testShip1.getShipName());
 		assertEquals("BATTLESHIP", testShip2.getShipName());
@@ -249,18 +270,27 @@ public class BattleshipBoardAndShipTest {
 	
 	/**
 	 * Test Case 4: Test's {@link model.BattleshipShip#getOriginPoint()} method.
+	 * 
+	 * <p>Orientation of the ship does not affect test case.</p>
+	 * 
 	 * @author Daniel Shapiro
 	 */
 	@Test
 	public void test4() {
 		
 		int[] origin = {2,3};
-		BattleshipShip testShip = new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
+		BattleshipShip testShip = new BattleshipShip(ShipEnum.CARRIER, origin, 
+														OrientationEnum.NORTH);
 		assertEquals(origin, testShip.getOriginPoint());
 	}
 	
 	/**
-	 * Test Case 5: Test's
+	 * Test Case 5: Test's the equal's method for the
+	 * {@link model.BattleshipShip} class when the object's passed in are 
+	 * a {@link model.BattleshipShip} objects.
+	 * 
+	 * <p>Orientation of the ship does not affect test case.</p>
+	 * 
 	 * @author Daniel Shapiro
 	 */
 	@Test
@@ -277,7 +307,12 @@ public class BattleshipBoardAndShipTest {
 	}
 	
 	/**
-	 * Test Case 5.1: Test's
+	 * Test Case 5.1: Test's the equal's method for the
+	 * {@link model.BattleshipShip} class when the object's passed in are NOT
+	 * a {@link model.BattleshipShip} objects.
+	 * 
+	 * <p>Orientation of the ship does not affect test case.</p>
+	 * 
 	 * @author Daniel Shapiro
 	 */
 	@SuppressWarnings("unlikely-arg-type")
@@ -285,7 +320,8 @@ public class BattleshipBoardAndShipTest {
 	public void test5_1() {
 		
 		int[] origin = {2,3};
-		BattleshipShip testShip1 = new BattleshipShip(ShipEnum.CARRIER, origin, OrientationEnum.NORTH);
+		BattleshipShip testShip1 = new BattleshipShip(ShipEnum.CARRIER, origin,
+														OrientationEnum.NORTH);
 		String str = "NOT A SHIP";
 		
 		assertEquals(false, testShip1.equals(str));
@@ -542,4 +578,45 @@ public class BattleshipBoardAndShipTest {
 			assertEquals(true, true); // is correct
 	}
 	
+	/**
+	 * Test Case 10: Test's the {@link model.BattleShipBoard#getCellStr(int[])} 
+	 * when a hit occurs at that coordinate.
+	 * 
+	 * <p>Orientation of the ship does not affect test case.</p>
+	 * 
+	 * @author Daniel Shapiro
+	 */
+	@Test
+	public void test10() {
+		
+		int[] origin = {0, 0};
+		int[] hit1 = {0, 0}; 
+		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin, 
+														OrientationEnum.NORTH);
+		
+		testShip.hitShip(hit1);
+		assertEquals("[**]", testShip.getCellStr(origin));
+	}
+	
+	/**
+	 * Test Case 10.1: Test's the
+	 * {@link model.BattleShipBoard#getCellStr(int[])} when a cell has not be
+	 * hit yet.
+	 * 
+	 * <p>Orientation of the ship does not affect test case.</p>
+	 * 
+	 * @author Daniel Shapiro
+	 */
+	@Test
+	public void test10_1() {
+		
+		int[] origin = {0, 0};
+		BattleshipShip testShip =  new BattleshipShip(ShipEnum.CARRIER, origin, 
+														OrientationEnum.NORTH);
+		assertEquals("[CA]", testShip.getCellStr(origin));
+	}
+	
+	// Note I have not tested getCellStr from the ship class with the 
+	// strShipBoard method from the board class. I think it works but I have
+	// yet to test it out
 }

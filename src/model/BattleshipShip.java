@@ -45,9 +45,12 @@ public class BattleshipShip {
 	 * @author Daniel Shapiro
 	 * @param shipType A ShipEnum that hold's the ships name and length.
 	 * @param origin An integer array of length 2 which should represent one end
-	 * of the ship. 
+	 * of the ship.
+	 * @param direction A OrientationEnum, NORTH, EAST, SOUTH, WEST to denote
+	 * the direction of the ship from the origin. 
 	 */
-	public BattleshipShip(ShipEnum shipType, int[] origin, OrientationEnum direction) {
+	public BattleshipShip(ShipEnum shipType, int[] origin, 
+													OrientationEnum direction) {
 		this.shipName = shipType.name();
 		this.shipLen = shipType.getShipLen();
 		this.originPoint = origin;
@@ -202,6 +205,19 @@ public class BattleshipShip {
 		return this.getShipName().equals(otherShipObj.getShipName());
 	}
 	
+	/**
+	 * Generates a String of the current state of the ship at a current cell on
+	 * the board.
+	 * 
+	 * <p>Method assumes that the coordinate that is inputed is a correct
+	 * coordinate of the ship that is on the board. Method is used for testing
+	 * and debugging.</p>
+	 * 
+	 * @author Daniel Shapiro
+	 * @param coord A {@code int[]} of length 2, [x, y] coordinate of a specific
+	 * cell that the ship lays over.
+	 * @return A String representation of the ship at the specific cell.
+	 */
 	public String getCellStr(int[] coord) {
 		
 		int x = coord[0]; int y = coord[1]; // x and y coord of the shot
@@ -222,9 +238,8 @@ public class BattleshipShip {
 		}
 		
 		if (spotsHit[hitIndex]) {
-			return "[**]";
+			return "[**]"; // when the cell has been hit
 		}
-		return "[" + this.shipName.substring(0, 2) + "]";
-		
+		return "[" + this.shipName.substring(0, 2) + "]";	
 	}
 }
