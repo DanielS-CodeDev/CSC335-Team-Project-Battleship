@@ -1,6 +1,9 @@
 package test;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.fail;
+
+import java.util.ArrayList;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import org.junit.Test;
@@ -18,6 +21,16 @@ import model.ShipEnum;
  * @version 1.0
  */
 public class BattleshipBoardAndShipTest {
+	
+	/**
+	 * Constant for the board's width.
+	 */
+	private static final int BOARD_WIDTH = 10;
+	
+	/**
+	 * Constant for the board's height.
+	 */
+	private static final int BOARD_HEIGHT = 10;
 	
 	/**
 	 * Test Case 1: Test's the getter method of the Ship Enum class for
@@ -292,21 +305,21 @@ public class BattleshipBoardAndShipTest {
 		BattleshipBoard testBoard = new BattleshipBoard();
 		
 		System.out.println("TEST CASE 6: ");
-		testBoard.printShipBoard();
+		System.out.println(testBoard.strShipBoard());
 		System.out.println();
 		
 		int[] origin1 = {9, 8};
 		boolean placed1 = testBoard.placeShip(ShipEnum.DESTROYER, origin1,
 													OrientationEnum.NORTH); 
 		assertEquals(true, placed1); // first ship placement
-		testBoard.printShipBoard();
+		System.out.println(testBoard.strShipBoard());
 		System.out.println();
 		
 		int[] origin2 = {9, 9};
 		boolean placed2 = testBoard.placeShip(ShipEnum.BATTLESHIP, origin2,
 													OrientationEnum.NORTH); 
 		assertEquals(false, placed2); // second ship placed
-		testBoard.printShipBoard();
+		System.out.println(testBoard.strShipBoard());
 	}
 	
 	/**
@@ -321,21 +334,21 @@ public class BattleshipBoardAndShipTest {
 		BattleshipBoard testBoard = new BattleshipBoard();
 		
 		System.out.println("TEST CASE 6.1: ");
-		testBoard.printShipBoard();
+		System.out.println(testBoard.strShipBoard());
 		System.out.println();
 		
 		int[] origin1 = {9, 8};
 		boolean placed1 = testBoard.placeShip(ShipEnum.DESTROYER, origin1,
 													OrientationEnum.NORTH); 
 		assertEquals(true, placed1);
-		testBoard.printShipBoard();
+		System.out.println(testBoard.strShipBoard());
 		System.out.println();
 		
 		int[] origin2 = {5, 5}; // New origin to move the ship to
 		boolean placed2 = testBoard.placeShip(ShipEnum.DESTROYER, origin2,
 													OrientationEnum.NORTH); 
 		assertEquals(true, placed2);
-		testBoard.printShipBoard();
+		System.out.println(testBoard.strShipBoard());
 	}
 	
 	/**
@@ -375,7 +388,7 @@ public class BattleshipBoardAndShipTest {
 		boolean placed5 = testBoard.placeShip(ShipEnum.DESTROYER, origin5,
 													OrientationEnum.NORTH); 
 		assertEquals(true, placed5);
-		testBoard.printShipBoard();
+		System.out.println(testBoard.strShipBoard());
 	}
 	
 	/**
@@ -416,7 +429,7 @@ public class BattleshipBoardAndShipTest {
 		boolean placed5 = testBoard.placeShip(ShipEnum.DESTROYER, origin5,
 													OrientationEnum.EAST); 
 		assertEquals(true, placed5);
-		testBoard.printShipBoard();
+		System.out.println(testBoard.strShipBoard());
 	}
 	
 	/**
@@ -458,7 +471,75 @@ public class BattleshipBoardAndShipTest {
 		boolean placed5 = testBoard.placeShip(ShipEnum.DESTROYER, origin5,
 													OrientationEnum.WEST); 
 		assertEquals(true, placed5);
-		testBoard.printShipBoard();
+		System.out.println(testBoard.strShipBoard());
+	}
+	
+	/**
+	 * Test Case 7:Test's the {@link model.BattleShipBoard#printHitMap()} when
+	 * there have been no guesses made towards the opponents board.
+	 * 
+	 * @author Daniel Shapiro
+	 */
+	@Test
+	public void test7() {
+		
+		BattleshipBoard testBoard = new BattleshipBoard();
+		String trueStr = "----------\n----------\n----------\n----------"
+				+ "\n----------\n----------\n----------\n----------"
+				+ "\n----------\n----------\n";
+		assertEquals(trueStr, testBoard.strHitMap());
+	}
+	
+	/**
+	 * Test Case 8:Test's the {@link model.BattleShipBoard#getHitMap()} when
+	 * there have been no guesses made towards the opponents board.
+	 * 
+	 * @author Daniel Shapiro
+	 */
+	@Test
+	public void test8() {
+		
+		BattleshipBoard testBoard = new BattleshipBoard();
+		char[][] testRader = testBoard.getHitMap();
+			
+			// row of the board
+			for (int i = 0; i < BOARD_HEIGHT; ++i) {
+				// column of the board
+				for (int j = 0; j < BOARD_WIDTH; ++j) {
+					if (testRader[i][j] != '-') {
+						assertEquals(false, true); // not correct
+					}
+				}
+			}
+			assertEquals(true, true); // is correct
+	}
+	
+	/**
+	 * Test Case 9: Test's the {@link model.BattleShipBoard#getShipGrid()} when
+	 * there have been no ships placed on the board.
+	 * 
+	 * @author Daniel Shapiro
+	 */
+	@Test
+	public void test9() {
+		
+		BattleshipBoard testBoard = new BattleshipBoard();
+		ArrayList<ArrayList<BattleshipShip>> testGrid = testBoard.getShipGrid();
+			
+			// row of the board
+			for (int i = 0; i < BOARD_HEIGHT; ++i) {
+				
+				// Get the row
+				ArrayList<BattleshipShip> row = testGrid.get(i);
+				
+				// column of the board
+				for (int j = 0; j < BOARD_WIDTH; ++j) {
+					if (row.get(j) != null) {
+						assertEquals(false, true); // not correct
+					}
+				}
+			}
+			assertEquals(true, true); // is correct
 	}
 	
 }

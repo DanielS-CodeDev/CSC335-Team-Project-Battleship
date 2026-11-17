@@ -1,23 +1,102 @@
 package model;
 import java.util.ArrayList;
 
+/**
+ * Place's ships onto a board and has the player's radar for the guesses
+ * against another player.
+ * 
+ * @author Daniel Shapiro
+ * @version 1.0
+ */
 public class BattleshipBoard {
 	
+	/**
+	 * Constant for the board's width.
+	 */
 	private static final int BOARD_WIDTH = 10;
+	
+	/**
+	 * Constant for the board's height.
+	 */
 	private static final int BOARD_HEIGHT = 10;
 	
-	// References to the board, curr player board
+	/**
+	 * Hold's references to {@link model.BattleshipShip} objects as the user's
+	 * board.
+	 * 
+	 * <p>If a ship is not placed then null is in the cell of the board. If a
+	 * ship is in a cell and spans many cells. Those cells that the ship spans
+	 * will all have reference's to the same ship object.
+	 */
 	private ArrayList<ArrayList<BattleshipShip>> shipGrid;
 	
+	/**
+	 * Hold's the player's rader: '-' means nothing sent, 'M' means miss and
+	 * 'H' means hit.  				(HAVE YET TO IMPLEMENT THE LOGIC FOR THIS) ---
+	 */
 	private char[][] hitMap; 
 	
+	/**
+	 * Hold's all of the currently placed {@link model.BattleshipShip} objects
+	 * that are on the {@link #shipGrid} board.
+	 */
 	private ArrayList<BattleshipShip> allPlayerShips = new ArrayList<>();
 	
-	
-	public BattleshipBoard() {
-		
+	/**
+	 * Constructor of the class. 
+	 * 
+	 * <p>Defines the player's ship board by calling the
+	 * {@link #createShipBoard()} method and the hit map by calling the
+	 * {@link #createHitMap()}.</p>
+	 * 
+	 * @author Daniel Shapiro
+	 */
+	public BattleshipBoard() {	
 		this.shipGrid = this.createShipBoard();
+		this.hitMap = this.createHitMap();
+	}
+	
+	/**
+	 * Get's a {@code #shipGrid} field. 
+	 * 
+	 * @author Daniel Shapiro
+	 * @return A {@code ArrayList<ArrayList<BattleshipShip>>} where a cell
+	 * either contains null when no ship is present or a cell contains a
+	 * reference to the ship object that is laid over it.
+	 */
+	public ArrayList<ArrayList<BattleshipShip>> getShipGrid() {
+		return this.shipGrid;
+	}
+	
+	/**
+	 * Get's a {@code #hitMap} field. 
+	 * 
+	 * @author Daniel Shapiro
+	 * @return A {@code char[][]} where a cell either contains '-' means nothing
+	 * sent, 'M' means miss and 'H' means hit. 
+	 */
+	public char[][] getHitMap() {
+		return this.hitMap;
+	}
+	
+	/**
+	 * Create's a 2D array of character's that each element defaults to '-'.
+	 * 
+	 * @author Daniel Shapiro
+	 * @return A 2D array of character's that each element defaults to '-'.
+	 */
+	private char[][] createHitMap() {
+		char[][] radarMap = new char[BOARD_HEIGHT][BOARD_WIDTH];
 		
+		// row of the board
+		for (int i = 0; i < BOARD_HEIGHT; ++i) {
+			
+			// column of the board
+			for (int j = 0; j < BOARD_WIDTH; ++j) {
+				radarMap[i][j] = '-';
+			}
+		}
+		return radarMap;
 	}
 	
 	/**
@@ -44,14 +123,35 @@ public class BattleshipBoard {
 		return board;
 	}
 	
-	
-	// Will need to make sure the ship is not already placed
-	// return false when the ship is not placed?
-	// Only equal by same name
-	
+	/**
+	 * Place's a ship type onto the {@link #shipGrid} based on an origin and
+	 * a direction.
+	 * 
+	 * <p>First checks to see if the ship of the same name was already placed
+	 * onto the board. If so then the ship is removed first by calling the
+	 * {@link #removeShip(BattleshipShip)} method and removing the ship from the
+	 * {@link #allPlayerShips} field. Next a list of coordinates of were the
+	 * ship will lay on the board is retrieved by calling the
+	 * {@link #getCoordList(int, int[], OrientationEnum)} method. Next it
+	 * checks if the ship would collide with another ship already placed by
+	 * calling the {@link #isShipInTheWay(int, ArrayList<int[]>)} method. If the
+	 * ship is not in the way then the ship is added to the {@link #shipGrid}
+	 * board by calling the
+	 * {@link #setCells(int, ArrayList<int[]>, BattleshipShip)} method. Then the
+	 * ship object is added to the {@link #allPlayerShips} field list.
+	 * Method assumes that the origin, direction and length will allow for the
+	 * ship to fit perfectly on the board.</p>
+	 * 
+	 * @author Daniel Shapiro
+	 * @param shipType A ShipEnum to denote the type of ship.
+	 * @param origin A int[] of length 2, [x, y] coordinate for the origin.
+	 * @param direction A OrientationEnum, NORTH, EAST, SOUTH, WEST to denote
+	 * the direction of the ship from the origin.
+	 * @return A boolean, true if the ship was placed. False if the ship could
+	 * not be placed due to a ship colliding with another.
+	 */
 	public boolean placeShip(ShipEnum shipType, int[] origin, 
 													OrientationEnum direction) {
-		
 		// Create the ship
 		BattleshipShip newShip= new BattleshipShip(shipType, origin, direction);
 		
@@ -150,7 +250,8 @@ public class BattleshipBoard {
 	 * Generates an {@code ArrayList<int[]>} where the {@code int[]} is of
 	 * length 2 for [x, y] coordinates of where the ship will lay.
 	 * 
-	 * <p>Does the math based on the origin point.</p>
+	 * <p>Does the math based on the origin point and uses the direction to
+	 * draw the ship at the angle of direction from the origin.</p>
 	 * 
 	 * @author Daniel Shapiro
 	 * @param shipLen An integer, length of the ship.
@@ -229,8 +330,12 @@ public class BattleshipBoard {
 	 * cell of the ship's String.</p>
 	 * 
 	 * @author Daniel Shapiro
+	 * @return A String representation of the current state of the
+	 * {@link #shipGrid} field.
 	 */
-	public void printShipBoard() {
+	public String strShipBoard() {
+		
+		String shipBoardStr = "";
 		
 		// row - Loop through shipGrid
 		for (int i = 0; i < BOARD_HEIGHT; ++i) {
@@ -240,7 +345,7 @@ public class BattleshipBoard {
 			String rowStr = "";
 			
 			// column - Loop through shipGrid
-			for (int j = 0; j < BOARD_HEIGHT; ++j) {
+			for (int j = 0; j < BOARD_WIDTH; ++j) {
 				BattleshipShip currCell = row.get(j);
 				
 				// Check if null 
@@ -254,7 +359,33 @@ public class BattleshipBoard {
 					rowStr += currCell.getCellStr(cellCoord);
 				}
 			}
-			System.out.println(rowStr); // Print the row
+			shipBoardStr += rowStr + "\n";
 		}
+		return shipBoardStr;
+	}
+	
+	/**
+	 * Prints out the {@link #hitMap} board to the terminal, this method is
+	 * used for debugging and unit testing.
+	 * 
+	 * @author Daniel Shapiro
+	 * @return A String representation of the current state of the 
+	 * {@link #hitMap} field.
+	 */
+	public String strHitMap() {
+		
+		String hitStr = "";
+		
+		// row of the board
+		for (int i = 0; i < BOARD_HEIGHT; ++i) {
+			String row = "";
+			
+			// column of the board
+			for (int j = 0; j < BOARD_WIDTH; ++j) {
+				row+= this.hitMap[i][j];
+			}
+			hitStr += row + "\n";
+		}
+		return hitStr;
 	}
 }
