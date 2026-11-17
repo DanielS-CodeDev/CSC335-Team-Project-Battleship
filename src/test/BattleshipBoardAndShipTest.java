@@ -293,12 +293,14 @@ public class BattleshipBoardAndShipTest {
 		
 		System.out.println("TEST CASE 6: ");
 		testBoard.printShipBoard();
+		System.out.println();
 		
 		int[] origin1 = {9, 8};
 		boolean placed1 = testBoard.placeShip(ShipEnum.DESTROYER, origin1,
 													OrientationEnum.NORTH); 
 		assertEquals(true, placed1); // first ship placement
 		testBoard.printShipBoard();
+		System.out.println();
 		
 		int[] origin2 = {9, 9};
 		boolean placed2 = testBoard.placeShip(ShipEnum.BATTLESHIP, origin2,
@@ -320,12 +322,14 @@ public class BattleshipBoardAndShipTest {
 		
 		System.out.println("TEST CASE 6.1: ");
 		testBoard.printShipBoard();
+		System.out.println();
 		
 		int[] origin1 = {9, 8};
 		boolean placed1 = testBoard.placeShip(ShipEnum.DESTROYER, origin1,
 													OrientationEnum.NORTH); 
 		assertEquals(true, placed1);
 		testBoard.printShipBoard();
+		System.out.println();
 		
 		int[] origin2 = {5, 5}; // New origin to move the ship to
 		boolean placed2 = testBoard.placeShip(ShipEnum.DESTROYER, origin2,
@@ -346,7 +350,6 @@ public class BattleshipBoardAndShipTest {
 		BattleshipBoard testBoard = new BattleshipBoard();
 		
 		System.out.println("TEST CASE 6.2: ");
-		testBoard.printShipBoard();
 		
 		int[] origin1 = {0, 9};
 		boolean placed1 = testBoard.placeShip(ShipEnum.CARRIER, origin1,
@@ -374,4 +377,88 @@ public class BattleshipBoardAndShipTest {
 		assertEquals(true, placed5);
 		testBoard.printShipBoard();
 	}
+	
+	/**
+	 * Test Case 6.3:Test's the
+	 * {@link model.BattleShipBoard#placeShip(ShipEnum, int[], direction}
+	 * with all 4 directions and all ships are placed on the board.
+	 * 
+	 * @author Daniel Shapiro
+	 */
+	@Test
+	public void test6_3() {
+		
+		BattleshipBoard testBoard = new BattleshipBoard();
+		
+		System.out.println("TEST CASE 6.3: ");
+		
+		int[] origin1 = {0, 0};
+		boolean placed1 = testBoard.placeShip(ShipEnum.CARRIER, origin1,
+													OrientationEnum.SOUTH); 
+		assertEquals(true, placed1);
+
+		int[] origin2 = {0, 9}; // New origin to move the ship to
+		boolean placed2 = testBoard.placeShip(ShipEnum.BATTLESHIP, origin2,
+													OrientationEnum.EAST); 
+		assertEquals(true, placed2);
+		
+		int[] origin3 = {9, 8}; // New origin to move the ship to
+		boolean placed3 = testBoard.placeShip(ShipEnum.CRUSIER, origin3,
+													OrientationEnum.NORTH); 
+		assertEquals(true, placed3);
+		
+		int[] origin4 = {9, 5}; // New origin to move the ship to
+		boolean placed4 = testBoard.placeShip(ShipEnum.SUBMARINE, origin4,
+													OrientationEnum.WEST); 
+		assertEquals(true, placed4);
+		
+		int[] origin5 = {4, 4}; // New origin to move the ship to
+		boolean placed5 = testBoard.placeShip(ShipEnum.DESTROYER, origin5,
+													OrientationEnum.EAST); 
+		assertEquals(true, placed5);
+		testBoard.printShipBoard();
+	}
+	
+	/**
+	 * Test Case 6.4:Test's the
+	 * {@link model.BattleShipBoard#placeShip(ShipEnum, int[], direction}
+	 * when collision is tested, same ship name moves and a ship moves where an
+	 * old ship was. 
+	 * 
+	 * @author Daniel Shapiro
+	 */
+	@Test
+	public void test6_4() {
+		
+		BattleshipBoard testBoard = new BattleshipBoard();
+		
+		System.out.println("TEST CASE 6.4: ");
+		
+		int[] origin1 = {0, 0};
+		boolean placed1 = testBoard.placeShip(ShipEnum.CARRIER, origin1,
+													OrientationEnum.SOUTH); 
+		assertEquals(true, placed1);
+
+		int[] origin2 = {0, 2}; // Collide with CARRIER
+		boolean placed2 = testBoard.placeShip(ShipEnum.BATTLESHIP, origin2,
+													OrientationEnum.EAST); 
+		assertEquals(false, placed2);
+		
+		int[] origin3 = {9, 8}; // Initial placement of CRUSIER
+		boolean placed3 = testBoard.placeShip(ShipEnum.CRUSIER, origin3,
+													OrientationEnum.NORTH); 
+		assertEquals(true, placed3);
+		
+		int[] origin4 = {9, 5}; // Move crusier
+		boolean placed4 = testBoard.placeShip(ShipEnum.CRUSIER, origin4,
+													OrientationEnum.WEST); 
+		assertEquals(true, placed4);
+		
+		int[] origin5 = {9, 7}; // put destroyer where cruiser was
+		boolean placed5 = testBoard.placeShip(ShipEnum.DESTROYER, origin5,
+													OrientationEnum.WEST); 
+		assertEquals(true, placed5);
+		testBoard.printShipBoard();
+	}
+	
 }
