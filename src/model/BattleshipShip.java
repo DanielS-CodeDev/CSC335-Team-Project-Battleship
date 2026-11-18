@@ -1,13 +1,12 @@
 package model;
 
-
 /**
  * Ship object. Uses the {@link model.ShipEnum} class to know the name and
  * length of the ship. Class has many simple getters and a method to hit the
  * ship at a valid coordinate.
  * 
  * @author Daniel Shapiro
- * @verion 1.0
+ * @verion 2.0
  */
 public class BattleshipShip {
 	
@@ -34,6 +33,11 @@ public class BattleshipShip {
 	 * Boolean array: True ship was hit at the index spot, false it was not.
 	 */
 	private boolean[] spotsHit;
+	
+	/**
+	 * Hold's the ships orientation: NORTH, EAST, SOUTH, WEST from the origin
+	 */
+	private OrientationEnum direction;
 
 	/**
 	 * Constructor of the ship class that defines the fields of the class.
@@ -41,13 +45,17 @@ public class BattleshipShip {
 	 * @author Daniel Shapiro
 	 * @param shipType A ShipEnum that hold's the ships name and length.
 	 * @param origin An integer array of length 2 which should represent one end
-	 * of the ship. 
+	 * of the ship.
+	 * @param direction A OrientationEnum, NORTH, EAST, SOUTH, WEST to denote
+	 * the direction of the ship from the origin. 
 	 */
-	public BattleshipShip(ShipEnum shipType, int[] origin) {
+	public BattleshipShip(ShipEnum shipType, int[] origin, 
+													OrientationEnum direction) {
 		this.shipName = shipType.name();
 		this.shipLen = shipType.getShipLen();
 		this.originPoint = origin;
 		this.spotsHit = new boolean[this.shipLen];
+		this.direction = direction;
 	}
 	
 	/**
@@ -115,6 +123,27 @@ public class BattleshipShip {
 	}
 	
 	/**
+	 * Getter of the ship's length.
+	 * 
+	 * @author Daniel Shapiro
+	 * @return An integer of the ship's length.
+	 */
+	public int getShipLen() {
+		return this.shipLen;
+	}
+	
+	/**
+	 * Getter of the ship's orientation.
+	 * 
+	 * @author Daniel Shapiro
+	 * @return An OrientationEnum of the ship's orientation, either NORTH, EAST
+	 * SOUTH, WEST.
+	 */
+	public OrientationEnum getShipOrientation() {
+		return this.direction;
+	}
+	
+	/**
 	 * Get's the [x, y] coordinate of the origin of the ship.
 	 * 
 	 * @author Daniel Shapiro
@@ -152,5 +181,65 @@ public class BattleshipShip {
 			}
 		}
 		return shipStr;
+	}
+	
+	/**
+	 * Determines if two ship's are equal by testing if they have the same name.
+	 * 
+	 * @author Daniel Shapiro
+	 * @param obj An Object that is used to test for equality.
+	 * @return A boolean, false if object is not a {@link #BattleshipShip} or
+	 * it does not have the same name of the current instance. True if both
+	 * have the same name.
+	 */
+	public boolean equals(Object obj) {
+		
+		if (!(obj instanceof BattleshipShip)) {
+			return false;
+		}
+		
+		// Cast the object to a BattleshipShip
+		BattleshipShip otherShipObj = (BattleshipShip) obj;
+		
+		// Determine if both ships have the same name
+		return this.getShipName().equals(otherShipObj.getShipName());
+	}
+	
+	/**
+	 * Generates a String of the current state of the ship at a current cell on
+	 * the board.
+	 * 
+	 * <p>Method assumes that the coordinate that is inputed is a correct
+	 * coordinate of the ship that is on the board. Method is used for testing
+	 * and debugging.</p>
+	 * 
+	 * @author Daniel Shapiro
+	 * @param coord A {@code int[]} of length 2, [x, y] coordinate of a specific
+	 * cell that the ship lays over.
+	 * @return A String representation of the ship at the specific cell.
+	 */
+	public String getCellStr(int[] coord) {
+		
+		int x = coord[0]; int y = coord[1]; // x and y coord of the shot
+		int origX = originPoint[0]; int origY = originPoint[1];
+		int hitIndex; // index of the array that the ship is shot
+		
+		// If the origin y is the same as the coord y, means ship horiz
+		if ( origY == y ) {
+			
+			// Get the distance from the origin and the hit coord x value
+			hitIndex = Math.abs(origX - x);
+		}
+		
+		// Means the ship is vertical 
+		else {
+			// Get the distance from the origin and the hit coord y value
+			hitIndex = Math.abs(origY - y);
+		}
+		
+		if (spotsHit[hitIndex]) {
+			return "[**]"; // when the cell has been hit
+		}
+		return "[" + this.shipName.substring(0, 2) + "]";	
 	}
 }
