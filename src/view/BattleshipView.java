@@ -2,22 +2,29 @@ package view;
 
 import controller.BattleshipController;
 import model.ShipEnum;
+import model.BattleshipBoard;
 import model.OrientationEnum;
 
 import java.util.HashMap;
+import java.util.Observable;
+import java.util.Observer;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
-import javafx.scene.Scene;
+import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
+import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 
@@ -32,9 +39,10 @@ import javafx.stage.Stage;
  * 
  * @version 1.1
  * @author Gabriel Lopez
+ * @author Kevin Arguelles
  */
 
-public class BattleshipView extends Application {
+public class BattleshipView extends Application implements Observer {
 	
 	// This is the top level container for all components of GUI
 	private Stage stage;
@@ -86,7 +94,29 @@ public class BattleshipView extends Application {
 	Canvas[][] boardCanvases = new Canvas[BOARDSIZE][BOARDSIZE];
 	// This stores the hitMap canvases for easy hit marker event handling
 	Canvas[][] hitMapCanvases = new Canvas[BOARDSIZE][BOARDSIZE];
-
+	
+	// Navigating menus
+	private BattleshipMenu mainMenu;
+	private BattleshipMenu singleplayerMenu;
+	private BattleshipMenu multiplayerMenu;
+	private BattleshipMenu serverMenu;
+	private BattleshipMenu clientMenu;
+	// Game window (should be used for both single and multiplayer)
+	private BattleshipMenu gameMenu;
+	
+	// The constant dimensions of the GUI
+	private static final int WINDOW_WIDTH = 650;
+	private static final int WINDOW_HEIGHT = 650;
+	
+	@Override
+	public void update(Observable o, Object arg) {
+		// Filter out all updates that aren't received as the board (not relevant)
+		if (!(arg instanceof BattleshipBoard))
+			return;
+		
+		BattleshipBoard board = (BattleshipBoard) arg;
+	}
+	
 	/**
 	 * This method is called once by Battleship.java to initialize the application
 	 * and create the stage for the user to see.
@@ -94,20 +124,192 @@ public class BattleshipView extends Application {
 	 * This method calls on startNewGame() to create a new controller and create
 	 * and set all the components to the stage.
 	 * @param stage is the command line arg from Battleship.java, not used
+	 * @author Gabriel Lopez
+	 * @author Kevin Arguelles
 	 */
 	@Override
-	public void start(Stage stage) {
-		// set stage as field to be accessed by other methods, set only once
-		this.stage = stage;
-		this.stage.setTitle("CSC335 Battleship");
+	public void start(Stage primaryStage) {
+		// Stage
+		stage = primaryStage;
 		
-		// create Controller, as well as set grid and components to the stage
-		startNewGame();
+		// Menus
+		mainMenu = new BattleshipMenu(stage, "Battleship",
+				WINDOW_WIDTH, WINDOW_HEIGHT);
+		setupMainMenu();
 		
-		// Reveal the stage right after Application starts up
+		singleplayerMenu = new BattleshipMenu(stage, "Difficulty selection",
+				WINDOW_WIDTH, WINDOW_HEIGHT);
+		setupSingleplayerMenu();
+		
+		multiplayerMenu = new BattleshipMenu(stage, "Multiplayer client-host",
+				WINDOW_WIDTH, WINDOW_HEIGHT);
+		setupMultiplayerMenu();
+		
+		serverMenu = new BattleshipMenu(stage, "Server setup",
+				WINDOW_WIDTH, WINDOW_HEIGHT);
+		setupServerMenu();
+		
+		clientMenu = new BattleshipMenu(stage, "Client setup",
+				WINDOW_WIDTH, WINDOW_HEIGHT);
+		setupClientMenu();
+		
+		gameMenu = new BattleshipMenu(stage,
+				"Game window", WINDOW_WIDTH, WINDOW_HEIGHT);
+		setupGameMenu();
+		
+		// Start at main menu
+		mainMenu.switchTo();
+
 		stage.show();
 	}
 	
+	/**
+	 * Sets up the controls for the main menu of the application.
+	 * 
+	 * @author Kevin Arguelles
+	 */
+	private void setupMainMenu() {
+		BorderPane borderPane = mainMenu.getBorderPane();
+		VBox buttons = new VBox();
+		buttons.setSpacing(10);
+		buttons.setAlignment(Pos.CENTER);
+		borderPane.setCenter(buttons);
+		
+		Button singleplayerButton = new Button("Singleplayer");
+		singleplayerButton.setOnAction((event) -> {
+			singleplayerMenu.switchTo();
+		});
+		
+		Button multiplayerButton = new Button("Multiplayer");
+		multiplayerButton.setOnAction((event) -> {
+			multiplayerMenu.switchTo();
+		});
+		
+		buttons.getChildren().addAll(singleplayerButton, multiplayerButton);
+	}
+	
+	/**
+	 * Sets up the controls for the singleplayer menu. This menu provides 
+	 * difficulty selection for the computer player.
+	 * 
+	 * @author Kevin Arguelles
+	 */
+	@SuppressWarnings("unchecked")
+	private void setupSingleplayerMenu() {
+		BorderPane borderPane = singleplayerMenu.getBorderPane();
+		VBox buttons = new VBox();
+		buttons.setSpacing(10);
+		buttons.setAlignment(Pos.CENTER);
+		borderPane.setCenter(buttons);
+		
+		@SuppressWarnings("rawtypes")
+		ChoiceBox difficultyChoiceBox = new ChoiceBox();
+		difficultyChoiceBox.getItems().addAll("Easy", "Normal");
+		
+		Button startButton = new Button("Play");
+		startButton.setOnAction((event) -> {
+			// Allow the user to continue after a difficulty is selected
+			if (difficultyChoiceBox.getValue() != null)
+				gameMenu.switchTo();
+		});
+		
+		buttons.getChildren().addAll(difficultyChoiceBox, startButton);
+	}
+	
+	/**
+	 * Sets up the controls for the multiplayer menu. This menu provides 
+	 * the ability host a game or join a game.
+	 * 
+	 * @author Kevin Arguelles
+	 */
+	private void setupMultiplayerMenu() {
+		BorderPane borderPane = multiplayerMenu.getBorderPane();
+		VBox buttons = new VBox();
+		buttons.setSpacing(10);
+		buttons.setAlignment(Pos.CENTER);
+		borderPane.setCenter(buttons);
+		
+		Button singleplayerButton = new Button("Host Game");
+		singleplayerButton.setOnAction((event) -> {
+			serverMenu.switchTo();
+		});
+		
+		Button multiplayerButton = new Button("Join Game");
+		multiplayerButton.setOnAction((event) -> {
+			clientMenu.switchTo();
+		});
+		
+		buttons.getChildren().addAll(singleplayerButton, multiplayerButton);
+	}
+	
+	/**
+	 * Sets up the controls for the  server menu. This menu prompts for a
+	 * hosting password.
+	 * 
+	 * @author Kevin Arguelles
+	 */
+	private void setupServerMenu() {
+		BorderPane borderPane = serverMenu.getBorderPane();
+		VBox connectionFields = new VBox();
+		connectionFields.setSpacing(10);
+		connectionFields.setAlignment(Pos.CENTER);
+		borderPane.setCenter(connectionFields);
+		
+		Label info = new Label("Please provide a password for the game room.");
+		info.setAlignment(Pos.CENTER);
+		
+		HBox passwordField = new HBox();
+		TextField passwordInput = new TextField();
+		passwordField.getChildren()
+			.addAll(new Label("Password: "), passwordInput);
+		passwordField.setAlignment(Pos.CENTER);	
+		
+		Button continueButton = new Button("Continue");
+		continueButton.setOnAction((event) -> {
+			// ATTEMPT A NETWORK CONNECTION
+		});
+		
+		connectionFields.getChildren().addAll(info, passwordField,
+				continueButton);
+	}
+	
+	/**
+	 * Sets up the controls for the client menu. This menu is used to connect
+	 * to a host game by prompting for an IP address and a hosting password.
+	 * When connect is pressed an connection to the server is attempted and
+	 * if it succeeds authentication is attempted with the provided password.
+	 * 
+	 * @author Kevin Arguelles
+	 */
+	private void setupClientMenu() {
+		BorderPane borderPane = clientMenu.getBorderPane();
+		VBox connectionFields = new VBox();
+		connectionFields.setSpacing(10);
+		connectionFields.setAlignment(Pos.CENTER);
+		borderPane.setCenter(connectionFields);
+		
+		
+		HBox ipField = new HBox();
+		TextField ipInput = new TextField();
+		ipField.getChildren()
+			.addAll(new Label("IP Address: "), ipInput);
+		ipField.setAlignment(Pos.CENTER);
+		
+		
+		HBox roomPasswordField = new HBox();
+		TextField passwordInput = new TextField();
+		roomPasswordField.getChildren()
+			.addAll(new Label("Room Password: "), passwordInput);
+		roomPasswordField.setAlignment(Pos.CENTER);
+		
+		Button connectButton = new Button("Connect");
+		connectButton.setOnAction((event) -> {
+			// ATTEMPT A NETWORK CONNECTION
+		});
+		
+		connectionFields.getChildren().addAll(ipField, roomPasswordField,
+				connectButton);
+	}
 	/**
 	 * This method creates a new BattleshipController, sets the placementPhase
 	 * flag to true, then sets the GridPanes and HBox to the application's stage.
@@ -115,8 +317,10 @@ public class BattleshipView extends Application {
 	 * This method calls on setStage() to create the actual components and set
 	 * them. This method can be called on by start() when the application is
 	 * first created, or by a "New Game"/"Rematch" button event handler.
+	 * 
+	 * @Author Gabriel Lopez
 	 */
-	private void startNewGame() {
+	private void setupGameMenu() {
 		// start new game logic
 		// TODO not true if loading in a saved game!
 		this.controller = new BattleshipController();
@@ -150,7 +354,7 @@ public class BattleshipView extends Application {
 	 */
 	private void setStage() {
 		// BorderPane will be which holds the GridPane and other components
-		BorderPane mainPane = new BorderPane();
+		BorderPane mainPane = gameMenu.getBorderPane();
 		
 		mainPane.setTop(makeHitMap());
 		
@@ -169,7 +373,7 @@ public class BattleshipView extends Application {
 		// if setStage() was called from start(), this will set stage to a new Scene
 		if (stage.getScene() == null) {
 			// place mainPane as this new Scene's root
-			stage.setScene(new Scene(mainPane, 650, 650));
+			stage.setScene(gameMenu.getScene());
 		} 
 		// setStage() called multiple times in same Application run
 		else {
@@ -448,7 +652,7 @@ public class BattleshipView extends Application {
 		links[0] = "file:src/view/ShipCarrierHull.png";
 		links[1] = "file:src/view/ShipBattleshipHull.png";
 		links[2] = "file:src/view/ShipCruiserHull.png";
-		links[3] = "file:src/view/ShipSubMArineHull.png";
+		links[3] = "file:src/view/ShipSubMarineHull.png";
 		links[4] = "file:src/view/ShipDestroyerHull.png";
 		
 		// add each ship to the HBox
@@ -808,7 +1012,7 @@ public class BattleshipView extends Application {
 			 * However, it does work perfectly fine for single player
 			 * mode against the bot.
 			 */
-			startNewGame();
+			setupGameMenu();
 		});
 		return resetButton;
 	}
@@ -866,5 +1070,4 @@ public class BattleshipView extends Application {
 		gc.fillOval(6, 6, 12, 12);
 		
 	}
-	
 }
