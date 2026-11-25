@@ -128,7 +128,7 @@ public class BattleshipModel extends Observable{
                 shipType, origin.clone(), direction);
 
         if (placed) {
-            changed();
+            changed(player);
         }
 
         return placed;
@@ -440,6 +440,9 @@ public class BattleshipModel extends Observable{
 
     /**
      * Resets both boards for a new match.
+     * 
+     * @author Ethan Semanko
+     * @author Kevin Arguelles
      */
     public void resetGame() {
         player1Board = new BattleshipBoard();
@@ -457,14 +460,30 @@ public class BattleshipModel extends Observable{
         winner = 0;
         lastShotResult = null;
 
-        changed();
+        changed(1);
+        changed(2);
     }
 
     /**
      * Notifies observers of a model change.
+     * 
+     * @author Ethan Semanko
      */
     private void changed() {
-        setChanged();
+    	setChanged();
         notifyObservers();
+    }
+    
+    /**
+     * Notifies observers of a model change. This changes reflects in one of the
+     * player boards.
+     * 
+     * @author Kevin Arguelles
+     * @param player the player whose board got updated
+     */
+    private void changed(int player) {
+        checkPlayer(player);
+    	setChanged();
+        notifyObservers(player);
     }
 } 
