@@ -19,31 +19,52 @@ public class NetworkTestBasic {
 	 *  1 = client
 	 */
 	public static void main(String args[]) {
-		if (args.length == 0){
+		if (args.length == 0) {
 			System.out.println("Expected command line argument 0 for server or "
 					+ "1 for client.");
-		} else if (args[0].strip().equals("0")) {
+		} 
+		
+		else if (args[0].strip().equals("0")) {
 			// Server mode
-			Server server = new Server(4000);
+			ServerBeta server = new ServerBeta(4000);
+			
 			try {
 				server.start();
-			} catch (IOException e) {
+			}
+			
+			// Catch-all safety net for connection or stream issues like: 
+			// server not running yet, connection drops, port is busy
+			catch (IOException e) {
 				e.printStackTrace();
-			} catch (ClassNotFoundException e) {
+			} 
+			
+			// if a received serialized object type of a class that is not found
+			catch (ClassNotFoundException e) {
 				e.printStackTrace();
 			}
 			
-		} else if (args[0].strip().equals("1")) {
+		} 
+		
+		else if (args[0].strip().equals("1")) {
 			// Client mode
-			Client client = new Client(4000);
+			ClientBeta client = new ClientBeta(4000);
 			try {
 				client.start();
-			} catch (IOException e) {
+			} 
+			
+			// Catch-all safety net for connection or stream issues like: 
+			// server not running yet, connection drops, port is busy
+			catch (IOException e) {
 				e.printStackTrace();
-			} catch (ClassNotFoundException e) {
+			} 
+			
+			// if a received serialized object type of a class that is not found
+			catch (ClassNotFoundException e) {
 				e.printStackTrace();
 			}
-		} else {
+		} 
+		
+		else {
 			System.out.println("Expected command line argument 0 for server or "
 					+ "1 for client. Got: " + args[0]);
 		}
