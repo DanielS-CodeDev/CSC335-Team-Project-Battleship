@@ -120,7 +120,7 @@ public class BattleshipModel extends Observable{
             throw new IllegalArgumentException("Invalid ship placement.");
         }
 
-        if (!isOnBoard(origin[0], origin[1])) {
+        if (!validShipPlacement(shipType, origin, direction)) {
             return false;
         }
 
@@ -209,70 +209,80 @@ public class BattleshipModel extends Observable{
         return player == 1 ? player1Ready : player2Ready;
     }
 
-    /**
-     * Fires at the opponent's board.
-     * Invalid or repeated shots do not change turns.
-     * A valid shot changes turns unless it ends the game.
-     *
-     * @param player the shooter
-     * @param x target column
-     * @param y target row
-     * @return MISS, HIT, SUNK, or WIN
-     * @throws IllegalArgumentException for invalid coordinates
-     * @throws IllegalStateException if the action is not allowed
-     */
-    public ShotResult makeShot(int player, int x, int y) {
-        checkPlayer(player);
 
-        if (!gameStarted || gameOver) {
-            throw new IllegalStateException("The game is not active.");
-        }
-
-        if (player != currentPlayer) {
-            throw new IllegalStateException("It is not your turn.");
-        }
-
-        checkCoordinate(x, y);
-
-        int defender = player == 1 ? 2 : 1;
-        boolean[][] shots = shotsAgainst(defender);
-
-        if (shots[y][x]) {
-            throw new IllegalStateException(
-                    "That square was already shot.");
-        }
-
-        BattleshipShip ship =
-                getBoard(defender).getShipGrid().get(y).get(x);
-
-        shots[y][x] = true;
-
-        if (ship == null) {
-            lastShotResult = ShotResult.MISS;
-        } else {
-            ship.hitShip(new int[] {x, y});
-
-            if (ship.isSunk()) {
-                if (allShipsSunk(defender)) {
-                    gameOver = true;
-                    winner = player;
-                    lastShotResult = ShotResult.WIN;
-                } else {
-                    lastShotResult = ShotResult.SUNK;
-                }
-            } else {
-                lastShotResult = ShotResult.HIT;
-            }
-        }
-
-        if (!gameOver) {
-            currentPlayer = defender;
-        }
-
-        changed();
-        return lastShotResult;
-    }
-
+	/**
+	 * Fires a shot at the opposing player's board.
+	 * Checks for invalid shots, hits, misses, sunk ships,
+	 * and victory. Changes turns after each valid shot.
+	 *
+	 * @author Ethan Semanko
+	 * @param player the player firing the shot
+	 * @param x the column being targeted
+	 * @param y the row being targeted
+	 * @return the result of the shot
+	 */
+	public ShotResult makeShot(int player, int x, int y) {
+	    checkPlayer(player);
+	
+	    if (!gameStarted || gameOver) {
+	        throw new IllegalStateException("The game is not active.");
+	    }
+	
+	    if (player != currentPlayer) {
+	        throw new IllegalStateException("It is not your turn.");
+	    }
+	
+	    checkCoordinate(x, y);
+	
+	    int defender = player == 1 ? 2 : 1;
+	
+	    BattleshipBoard attackingBoard = getBoard(player);
+	    BattleshipBoard defendingBoard = getBoard(defender);
+	
+	    if (attackingBoard.wasShotMade(x, y)
+	            || shotsAgainst(defender)[y][x]) {
+	        throw new IllegalStateException(
+	                "That square was already shot.");
+	    }
+	
+	    BattleshipShip ship =
+	            defendingBoard.getShipGrid().get(y).get(x);
+	
+	    ShotResult result;
+	
+	    if (ship == null) {
+	        result = ShotResult.MISS;
+	    } else {
+	        ship.hitShip(new int[] {x, y});
+	
+	        if (ship.isSunk()) {
+	            if (allShipsSunk(defender)) {
+	                result = ShotResult.WIN;
+	                gameOver = true;
+	                winner = player;
+	            } else {
+	                result = ShotResult.SUNK;
+	            }
+	        } else {
+	            result = ShotResult.HIT;
+	        }
+	    }
+	
+	    attackingBoard.recordShot(x, y, ship != null);
+	
+	    shotsAgainst(defender)[y][x] = true;
+	
+	    lastShotResult = result;
+	
+	    if (!gameOver) {
+	        currentPlayer = defender;
+	    }
+	
+	    changed();
+	
+	    return result;
+	}
+   
     /**
      * Returns the shot history received by one board.
      *
@@ -460,8 +470,7 @@ public class BattleshipModel extends Observable{
         winner = 0;
         lastShotResult = null;
 
-        changed(1);
-        changed(2);
+        changed();
     }
 
     /**
@@ -470,7 +479,7 @@ public class BattleshipModel extends Observable{
      * @author Ethan Semanko
      */
     private void changed() {
-    	setChanged();
+        setChanged();
         notifyObservers();
     }
     
@@ -486,4 +495,39 @@ public class BattleshipModel extends Observable{
     	setChanged();
         notifyObservers(player);
     }
+    
+
+	/**
+	 * Checks whether the entire ship fits on the board. 
+	 *
+	 * @author Ethan Semanko
+	 * @param type the type of ship
+	 * @param origin the starting coordinate
+	 * @param direction the ship's orientation
+	 * @return true if the entire ship fits
+	 */
+	private boolean validShipPlacement(ShipEnum type, int[] origin,
+	                                   OrientationEnum direction) {
+	    int x = origin[0];
+	    int y = origin[1];
+	    int length = type.getShipLen();
+	
+	    switch (direction) {
+	        case NORTH:
+	            return x >= 0 && x < SIZE
+	                    && y >= length - 1 && y < SIZE;
+	        case SOUTH:
+	            return x >= 0 && x < SIZE
+	                    && y >= 0 && y + length <= SIZE;
+	        case EAST:
+	            return y >= 0 && y < SIZE
+	                    && x >= 0 && x + length <= SIZE;
+	        case WEST:
+	            return y >= 0 && y < SIZE
+	                    && x >= length - 1 && x < SIZE;
+	        default:
+	            return false;
+	    }
+	}
+
 } 

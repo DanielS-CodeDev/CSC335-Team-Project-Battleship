@@ -282,5 +282,41 @@ public class BattleshipModelTest {
         assertEquals(1, model.getCurrentPlayer());
         assertNull(model.getLastShotResult());
     }
+    
+
+	/**
+	 * Tests recording a hit on the Board's hit map.
+	 *
+	 * @author Ethan Semanko
+	 */
+	@Test
+	public void testRecordHit() {
+	    startGame();
+	
+	    assertEquals(BattleshipModel.ShotResult.HIT,
+	            model.makeShot(1, 0, 0));
+	
+	    assertEquals('H', model.getBoard(1).getHitMap()[0][0]);
+	    assertTrue(model.wasShotMade(1, 0, 0));
+	    assertTrue(model.wasHit(1, 0, 0));
+	}
+	
+	/**
+	 * Tests recording a miss on the Board's hit map.
+	 *
+	 * @author Ethan Semanko
+	 */
+	@Test
+	public void testRecordMiss() {
+	    startGame();
+	
+	    assertEquals(BattleshipModel.ShotResult.MISS,
+	            model.makeShot(1, 9, 9));
+	
+	    assertEquals('M', model.getBoard(1).getHitMap()[9][9]);
+	    assertTrue(model.wasShotMade(1, 9, 9));
+	    assertFalse(model.wasHit(1, 9, 9));
+	}
+
 }
   

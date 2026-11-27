@@ -388,4 +388,57 @@ public class BattleshipBoard {
 		}
 		return hitStr;
 	}
+	
+	/**
+	 * Checks whether a coordinate has already been targeted.
+	 *
+	 * @author Ethan Semanko
+	 * @param x column of the shot
+	 * @param y row of the shot
+	 * @return true if a shot was already recorded
+	 */
+	public boolean wasShotMade(int x, int y) {
+	    checkShotCoordinates(x, y);
+	    return hitMap[y][x] != '-';
+	}
+	
+	/**
+	 * Records a shot on this player's outgoing hit map.
+	 * A hit is marked H and a miss is marked M.
+	 *
+	 * @author Ethan Semanko
+	 * @param x column of the shot
+	 * @param y row of the shot
+	 * @param hit true if the shot hit an opposing ship
+	 */
+	public void recordShot(int x, int y, boolean hit) {
+	    checkShotCoordinates(x, y);
+	
+	    if (wasShotMade(x, y)) {
+	        throw new IllegalStateException(
+	                "That coordinate was already targeted.");
+	    }
+	
+	    if (hit) {
+	        hitMap[y][x] = 'H';
+	    } else {
+	        hitMap[y][x] = 'M';
+	    }
+	}
+	
+	/**
+	 * Checks whether shot coordinates are on the board.
+	 *
+	 * @author Ethan Semanko
+	 * @param x column
+	 * @param y row
+	 */
+	private void checkShotCoordinates(int x, int y) {
+	    if (x < 0 || x >= BOARD_WIDTH ||
+	            y < 0 || y >= BOARD_HEIGHT) {
+	        throw new IllegalArgumentException(
+	                "Shot coordinates are outside the board.");
+	    }
+	}
+
 }
