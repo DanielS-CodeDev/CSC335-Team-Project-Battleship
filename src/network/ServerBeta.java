@@ -173,7 +173,7 @@ public class ServerBeta {
 	 * @throws ClassNotFoundException if a received serialized object references
 	 * a class that is not found
 	 */
-	private Message readMessage() throws ClassNotFoundException, IOException { // need to edit and add another throw
+	private Message readMessage() throws ClassNotFoundException, IOException {
 		return (Message) input.readObject();
 	}
 }
