@@ -223,6 +223,7 @@ public class BattleshipModel extends Observable{
 	 */
 	public ShotResult makeShot(int player, int x, int y) {
 	    checkPlayer(player);
+	    
 	
 	    if (!gameStarted || gameOver) {
 	        throw new IllegalStateException("The game is not active.");
@@ -239,6 +240,7 @@ public class BattleshipModel extends Observable{
 	    BattleshipBoard attackingBoard = getBoard(player);
 	    BattleshipBoard defendingBoard = getBoard(defender);
 	
+	    
 	    if (attackingBoard.wasShotMade(x, y)
 	            || shotsAgainst(defender)[y][x]) {
 	        throw new IllegalStateException(
@@ -248,6 +250,7 @@ public class BattleshipModel extends Observable{
 	    BattleshipShip ship =
 	            defendingBoard.getShipGrid().get(y).get(x);
 	
+	    
 	    ShotResult result;
 	
 	    if (ship == null) {
@@ -278,7 +281,7 @@ public class BattleshipModel extends Observable{
 	        currentPlayer = defender;
 	    }
 	
-	    changed();
+	    changed(player);
 	
 	    return result;
 	}
