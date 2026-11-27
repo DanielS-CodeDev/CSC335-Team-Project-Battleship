@@ -30,6 +30,8 @@ public class Client {
 	 */
 	private ObjectOutputStream objOutputStream;
 	
+	private Connection connectionObj;
+	
 	/**
 	 * Instantiates a new client to communicate through a specified server port.
 	 * 
@@ -61,6 +63,8 @@ public class Client {
 									this.connectionSocket.getOutputStream());
 		this.objInputStream = new ObjectInputStream(
 									 this.connectionSocket.getInputStream());
+		
+		this.connectionObj = new Connection(objInputStream, objOutputStream);
 	}
 	
 	public void closeConnection() throws IOException {
@@ -79,8 +83,10 @@ public class Client {
 	 * the server
 	 */
 	public void sendMessage(MessageType type, String data) throws IOException {
-		this.objOutputStream.writeObject(new Message(type, data));
-		this.objOutputStream.flush(); // Send out the object
+		connectionObj.sendMessage(new Message(type, data));
+		
+		//this.objOutputStream.writeObject(new Message(type, data));
+		//this.objOutputStream.flush(); // Send out the object
 	}
 	
 	/**
@@ -96,7 +102,9 @@ public class Client {
 	 * Message
 	 */
 	public Message readMessage() throws ClassNotFoundException, IOException {
-		return (Message) this.objInputStream.readObject();
+		
+		return connectionObj.readMessage();
+		//return (Message) this.objInputStream.readObject();
 	}
 
 }

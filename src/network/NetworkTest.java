@@ -22,53 +22,55 @@ public class NetworkTest {
 					+ "1 for client.");
 		} 
 		
+		// forces the server to go first since they are the first player
+		
 		else if (args[0].strip().equals("0")) {
 			// Server mode
 			Server server = new Server(4000);
-			
-			// forces the server to go first since they are the first player
 			
 			try {
 				
 				// 1) First connect to the client with (blocking)     --- might have to put this on its own thread idk
 				server.connectToClient();
 				
-				// (This is for testing purposes)
+				// get user input from stdin for testing
 				Scanner userInput = new Scanner(System.in);
-				boolean turnToTalk = true;
+				boolean turnToTalk = true; // switch talking on and off
 				
 				while (true) {
 					
+					// sends a message to the client
 					if (turnToTalk) {
-						
-						// Send message from server to the client
 						System.out.print("\nEnter message to send to the client: ");
 						String messageString = userInput.nextLine();
 						
+						// 2) need to see if the server disconnected
 						if (messageString.equals("exit")) {
 							server.sendMessage(MessageType.DISCONNECT, null);
+							System.out.println("I wanted to exit here");
 							break;
 						}
 						else {
 							server.sendMessage(MessageType.CHAT, messageString);
 						}
-						turnToTalk = false;
+						turnToTalk = false; // turns off turn to talk for testing
 					}
-					
-
 						
-					// Client response
+					// Client response 
 					Message response = server.readMessage();
 					
-					if (server.readMessage() != null) {
-						System.out.println("Message from client: " + response.getData());
+					// 3) Check if they sent a response or not
+					if (response != null) {
 						
+						// 4) Check to see if they wanted to disconnect 
 						if (response.getType() == MessageType.DISCONNECT) {
 							System.out.println("Client disconnected.");
 							break;
 						}
 						
-						turnToTalk = true;
+						System.out.println("Message from client: " + response.getData());
+						
+						turnToTalk = true; // turn server talk back on for testing
 					}
 					
 					//else {
@@ -89,48 +91,54 @@ public class NetworkTest {
 			catch (ClassNotFoundException e) {
 				e.printStackTrace();
 			}
-			
 		} 
 		
 		else if (args[0].strip().equals("1")) {
-			// Client mode
-			Client client = new Client(4000);
+			Client client = new Client(4000); 	// Client mode
+			
+			// get user input from stdin for testing
+			Scanner userInput = new Scanner(System.in);
+			boolean turnToTalk = false; // switch talking on and off
+			
 			try {
 				
-				// First connect to the server (could block)
+				// 1) First connect to the server
 				client.connectToServer("localhost");
-				
-				Scanner userInput = new Scanner(System.in);
 				
 				// Send and receive message loop
 				while (true) {
 					
-					// Server response
-					System.out.println("Waiting for server to respond.");
+					// 2) Check the server message
 					Message response = client.readMessage();
-					
-					
-					if (response.getType() == MessageType.DISCONNECT) {
-						System.out.println("Server disconnected.");
-						break;
+					if (response != null) {
+						
+						// 3) See if server wanted to disconnect
+						if (response.getType() == MessageType.DISCONNECT) {
+							System.out.println("Server disconnected.");
+							break;
+						}
+						
+						System.out.println("Message from server: " + response.getData());
+						turnToTalk = true;
 					}
 					
-					System.out.println("Message from server: " + response.getData());
+					if (turnToTalk) {
 					
-					
-					// Send a message as the client
-					System.out.print("\nEnter message to send to the server: ");
-					String messageString = userInput.nextLine();
-					
-					if (messageString.equals("exit")) {
-						client.sendMessage(MessageType.DISCONNECT, null);
-						break;
-					} 
-					
-					else {
-						client.sendMessage(MessageType.CHAT, messageString);
+						// 4) Send a message to the server
+						System.out.print("\nEnter message to send to the server: ");
+						String messageString = userInput.nextLine();
+						
+						// 5) Check if you want to disconnect
+						if (messageString.equals("exit")) {
+							client.sendMessage(MessageType.DISCONNECT, null);
+							break;
+						} 
+						
+						else {
+							client.sendMessage(MessageType.CHAT, messageString);
+						}
+						turnToTalk = false;
 					}
-					
 				}		
 				userInput.close();
 				client.closeConnection();
