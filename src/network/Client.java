@@ -121,11 +121,12 @@ public class Client {
 	 * 
 	 * @author Kevin Arguelles
 	 * @author Daniel Shapiro
-	 * @param type the type of message sent to the server
-	 * @param data any data associated with the message (may be null)
+	 * @param type a MessageType, for the type of message
+	 * @param x an integer for the x coordinate
+	 * @param y an integer for the y coordinate
 	 */
-	public void sendMessage(MessageType type, String data) {
-		this.connectionObj.sendMessage(new Message(type, data));
+	public void sendMessage(MessageType type, int x, int y) {
+		this.connectionObj.sendMessage(new Message(type, x, y));
 	}
 	
 	/**

@@ -11,7 +11,13 @@ import network.Message.MessageType;
  * <p>This class is an adaptation of Kevin Arguelles NetworkTestBasic.java code.
  * This class is used as a example/ testing of the networking and threading
  * between the client and server. Within this class there is documentation on
- * what to implement into a view class and what not.</p>
+ * what to implement into a view class and what not.
+ * 
+ * The testing for input just passes coordinates around. This test program
+ * assumes that the coordinates that the form "# #" with a single space in the
+ * middle of the two integers. You can write "exit" to disconnect which the
+ * program sets the write type for the message and the coordinate is
+ * (-1, -1).</p>
  *
  * @author Daniel Shapiro
  * @author Kevin Arguelles
@@ -190,13 +196,17 @@ public class NetworkTest {
 				
 				// 3) need to see if the server disconnected
 				if (messageString.equals("exit")) {
-					server.sendMessage(MessageType.DISCONNECT, null);
+					server.sendMessage(MessageType.DISCONNECT, -1, -1);
 					System.out.println("I wanted to exit here");
 					break;
 				}
 				
 				else {
-					server.sendMessage(MessageType.CHAT, messageString);
+					String[] strCoord = messageString.strip().split(" ");
+					int x = Integer.valueOf(strCoord[0]);
+					int y = Integer.valueOf(strCoord[1]);
+					
+					server.sendMessage(MessageType.FIRE, x, y);
 				}
 				turnToTalk = false; // turns off turn to talk for testing
 			}
@@ -213,15 +223,18 @@ public class NetworkTest {
 					break;
 				}
 				
-				System.out.println("Message from client: " + 
-													response.getData());
+				// Read the response from the client (testing only)
+				int[] responseCoord = response.getCoordinate();
+				System.out.println("Message from client: (" + 
+						responseCoord[0] + ", " + responseCoord[1] + ")");
+				
 				turnToTalk = true; // turn server talk back on for testing
 			}
 			
 			// Can comment or uncomment to see threads not blocking
-			//else {
-			//	System.out.println("SEVER NOT BLOCKED");
-			//}
+			else {
+				System.out.println("SEVER NOT BLOCKED");
+			}
 		}
 	}
 	
@@ -269,7 +282,10 @@ public class NetworkTest {
 					break;
 				}
 				
-				System.out.println("Message from server: " +response.getData());
+				// Read the response from the server (testing only)
+				int[] responseCoord = response.getCoordinate();
+				System.out.println("Message from server: (" + 
+						responseCoord[0] + ", " + responseCoord[1] + ")");
 				turnToTalk = true;
 			}
 			
@@ -281,19 +297,23 @@ public class NetworkTest {
 				
 				// 5) Check if you want to disconnect
 				if (messageString.equals("exit")) {
-					client.sendMessage(MessageType.DISCONNECT, null);
+					client.sendMessage(MessageType.DISCONNECT, -1, -1);
 					break;
 				} 
 				
 				else {
-					client.sendMessage(MessageType.CHAT, messageString);
+					String[] strCoord = messageString.strip().split(" ");
+					int x = Integer.valueOf(strCoord[0]);
+					int y = Integer.valueOf(strCoord[1]);
+					
+					client.sendMessage(MessageType.FIRE, x, y);
 				}
 				turnToTalk = false;
 			}
 			// Can comment or uncomment to see threads not blocking
-			//else {
-			//	System.out.println("CLIENT NOT BLOCKED");
-			//}
+			else {
+				System.out.println("CLIENT NOT BLOCKED");
+			}
 		}
 	}
 }
