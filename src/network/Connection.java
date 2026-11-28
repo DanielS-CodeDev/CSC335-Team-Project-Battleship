@@ -132,7 +132,7 @@ public class Connection {
 			catch (IOException e) {
 				e.printStackTrace(); // don't expect this exception here
 				break; 
-			}
+			} 
 		}	
 	}
 	
@@ -169,11 +169,17 @@ public class Connection {
 				// Will block on .readObject() waiting for a message
 				Message msg = (Message) objInputStream.readObject();
 
+				if (msg == null) {
+					System.out.println("----MESSAGE NULL ----");
+				}
+				
+				
 				// Put message into the input blocking queue
 				this.inputQueue.offer(msg);
 				
 				// Check if the message being received in a DISCONNECT
 				if (msg.getType() == MessageType.DISCONNECT) {
+					System.out.println("GOT THE MESSAGE");
 					this.isThreadsDone.set(true);
 					
 					// Wake up output thread to stop waiting at .take()

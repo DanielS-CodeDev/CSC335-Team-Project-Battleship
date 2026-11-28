@@ -109,7 +109,7 @@ public class Client {
 	 * @author Daniel Shapiro
 	 * @return A boolean true that the connection between server and client is
 	 * down, false otherwise.
-	 */
+	 */ 
 	public boolean isConnectionDown() {
 		return this.connectionObj.getIsThreadsDone();
 	}

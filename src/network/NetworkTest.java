@@ -179,7 +179,7 @@ public class NetworkTest {
 	 */
 	public static void serverLoop(Server server, boolean turnToTalk, 
 														Scanner userInput) {
-		// Send and receive message loop
+		// Send and receive message loop 
 		while (true) {
 			
 			// 1) Before you do anything always check this.

@@ -105,8 +105,13 @@ public class Server {
 		// Loop until the atomic boolean is set to true
 		while (!this.connectionObj.getIsThreadsDone()) {}
 		
-		this.connectionSocket.close(); // close the socket
-		this.serverSocketObj.close(); // close the server socket
+		this.connectionSocket.shutdownOutput(); // close the socket
+
+		int i = 0;
+		while (true) {
+			i++;
+		}
+		//this.serverSocketObj.close(); // close the server socket
 	}
 	
 	/**
@@ -119,7 +124,7 @@ public class Server {
 	 * @return A boolean true that the connection between server and client is
 	 * down, false otherwise.
 	 */
-	public boolean isConnectionDown() {
+	public boolean isConnectionDown() { 
 		return this.connectionObj.getIsThreadsDone();
 	}
 	
