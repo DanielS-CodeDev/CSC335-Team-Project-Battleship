@@ -100,18 +100,19 @@ public class Server {
 	public void closeConnection() throws IOException {
 		
 		// Turn off the infinite loops for the threads
-		this.connectionObj.turnThreadsOff();
+		//this.connectionObj.turnThreadsOff();
+		
+		
 		
 		// Loop until the atomic boolean is set to true
-		while (!this.connectionObj.getIsThreadsDone()) {}
+		//while (!this.connectionObj.getIsThreadsDone()) {}
 		
 		this.connectionSocket.shutdownOutput(); // close the socket
+		System.out.println("After shut down");
+		
+		sendMessage(MessageType._ENDSENDER, -1, -1);
 
-		int i = 0;
-		while (true) {
-			i++;
-		}
-		//this.serverSocketObj.close(); // close the server socket
+		this.serverSocketObj.close(); // close the server socket
 	}
 	
 	/**

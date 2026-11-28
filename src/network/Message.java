@@ -39,11 +39,16 @@ public class Message implements Serializable {
 	 */
 	public enum MessageType {
 		FIRE,		// Assumes x/y coord are set within a valid range
-		MISS,		// x/y ignored, means FIRE coord was not correct
-		HIT,		// x/y ignored, means FIRE coord was correct
-		SUNK,		// x/y ignored, means both a HIT and the ship sunk
-		DONE,		// x/y ignored, means both HIT, SUNK and game over
-		DISCONNECT  // x/y ignored, means a server/ client disconnected	
+		
+		// All below ignore x/y values
+		
+		MISS,		// FIRE coord was not correct
+		HIT,		//  FIRE coord was correct
+		SUNK,		// both a HIT and the ship sunk
+		DONE,		//  both HIT, SUNK and game over
+		DISCONNECT, // a server/ client disconnected, a player sends this
+		_DROPOUT,		// User does not send. occurs when connection dropped
+		_ENDSENDER		// Read to sender end the sender thread message
 	}
 	
 	/**

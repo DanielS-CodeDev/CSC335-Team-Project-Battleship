@@ -2,6 +2,7 @@ package network;
 import java.io.IOException;
 import java.net.BindException;
 import java.net.ConnectException;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 import network.Message.MessageType;
 
@@ -48,27 +49,32 @@ public class NetworkTest {
 		
 		// -- Server section -- 
 		else if (args[0].strip().equals("0")) {
-			
-			// 1) Create the server
-			Server server = createServer();
-				
-			// get user input from stdin (for testing)
-			Scanner userInput = new Scanner(System.in);
-			boolean turnToTalk = true; // switch talking on and off
-			
-			// 2) Infinite loop for server I/O
-			serverLoop(server, turnToTalk, userInput);
-			
-			userInput.close(); // Close keyboard input
-			
-			// 3) Close the connection once out of the loop and do try/ catch
 			try {
+				// 1) Create the server
+				Server server = createServer();
+					
+				// get user input from stdin (for testing)
+				Scanner userInput = new Scanner(System.in);
+				boolean turnToTalk = true; // switch talking on and off
+				
+				// 2) Infinite loop for server I/O
+				serverLoop(server, turnToTalk, userInput);
+				
+				userInput.close(); // Close keyboard input
+				
+				// 3) Close the connection once out of the loop and do try/ catch
+			
 				server.closeConnection();
 			} 
 			
 			// When an error occurred while closing the socket
 			catch (IOException e) {
 				e.printStackTrace();
+			} 
+			
+			// When the connection (CTRL-C) scanner can't read anymore
+			catch (NoSuchElementException e) {
+				return;
 			}
 		}
 		 
@@ -106,6 +112,11 @@ public class NetworkTest {
 			catch (IOException e) {
 				e.printStackTrace();
 			} 
+			
+			// When the connection (CTRL-C) scanner can't read anymore
+			catch (NoSuchElementException e) {
+				return;
+			}
 		} 
 		
 		// (Testing only) -- When cmd arguments are not correct
@@ -223,6 +234,11 @@ public class NetworkTest {
 					break;
 				}
 				
+				else if (response.getType() == MessageType._DROPOUT) {
+					System.out.println("Client dropped out.");
+					break;
+				}
+				
 				// Read the response from the client (testing only)
 				int[] responseCoord = response.getCoordinate();
 				System.out.println("Message from client: (" + 
@@ -232,9 +248,9 @@ public class NetworkTest {
 			}
 			
 			// Can comment or uncomment to see threads not blocking
-			else {
-				System.out.println("SEVER NOT BLOCKED");
-			}
+			//else {
+			//	System.out.println("SEVER NOT BLOCKED");
+			//}
 		}
 	}
 	
@@ -279,6 +295,12 @@ public class NetworkTest {
 				// 3) See if server wanted to disconnect
 				if (response.getType() == MessageType.DISCONNECT) {
 					System.out.println("Server disconnected.");
+					
+					break;
+				}
+				
+				else if (response.getType() == MessageType._DROPOUT) {
+					System.out.println("Server dropped out.");
 					break;
 				}
 				
@@ -311,9 +333,9 @@ public class NetworkTest {
 				turnToTalk = false;
 			}
 			// Can comment or uncomment to see threads not blocking
-			else {
-				System.out.println("CLIENT NOT BLOCKED");
-			}
+			//else {
+			//	System.out.println("CLIENT NOT BLOCKED");
+			//}
 		}
 	}
 }

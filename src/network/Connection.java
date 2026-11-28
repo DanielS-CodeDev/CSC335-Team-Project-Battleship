@@ -3,6 +3,8 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import network.Message.MessageType;
+
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -33,7 +35,7 @@ public class Connection {
 	 * Flag: true that the thread loops are on infinitely, else the threads
 	 * loops are turned off.
 	 */
-	private boolean isThreadsOn = true;
+	private AtomicBoolean isThreadsOn = new AtomicBoolean(true);
 	
 	/**
 	 * Flag: false that the threads have stopped, true that the threads have
@@ -41,7 +43,20 @@ public class Connection {
 	 * 
 	 * <p>Only one thread can read or write to it at a time.</p>
 	 */
-	private AtomicBoolean isThreadsDone = new AtomicBoolean(false);
+	private AtomicBoolean isOutputThreadDone = new AtomicBoolean(false);
+	
+	/**
+	 * Flag: false that the threads have stopped, true that the threads have
+	 * stopped.
+	 * 
+	 * <p>Only one thread can read or write to it at a time.</p>
+	 */
+	private AtomicBoolean isInputThreadDone = new AtomicBoolean(false);
+	
+	
+	
+	private Thread outputThread;
+	
 	
 	/**
 	 * Constructor of the Connection class that defines field for the class and
@@ -60,7 +75,7 @@ public class Connection {
 		this.outputQueue = new ArrayBlockingQueue<>(5); // (5) size of the queue
 		
 		// Create the output thread (sending to other player)
-		Thread outputThread = new Thread(() -> {
+		 this.outputThread = new Thread(() -> {
 			this.outputThreadRun(objOutputStream);
 		});
 		outputThread.start();
@@ -95,11 +110,16 @@ public class Connection {
 	private void outputThreadRun(ObjectOutputStream objOutputStream) {
 		
 		// Loop only while the thread is on
-		while (this.isThreadsOn) {
+		while (this.isThreadsOn.get()) {
 			
 			try {
 				// Will block on .take() waiting for a message
 				Message msg = this.outputQueue.take();
+				
+				if (msg.getType() == MessageType._ENDSENDER) {
+				//	this.isOutputThreadDone.set(true);
+					break;
+				}
 				
 				// Write the message to the stream and flush it
 				objOutputStream.writeObject(msg);
@@ -107,16 +127,19 @@ public class Connection {
 				
 				// Check if the message being sent in a DISCONNECT
 				if (msg.getType() == MessageType.DISCONNECT) {
-					this.isThreadsDone.set(true);
-					break;
+				//	this.isOutputThreadDone.set(true);
+					//break;
 				}
+				
+
 			} 
 			
 			// When interrupt is sent, tells thread to stop waiting for .take()
 			catch (InterruptedException e) {
 				
 				// If the threads are closing just break, no error
-				if (this.getIsThreadsDone()) {
+				if (this.isInputThreadDone.get()) {
+				//	this.isOutputThreadDone.set(true);
 					break;
 				}
 				
@@ -126,9 +149,9 @@ public class Connection {
 					break;
 				}
 			}
-
+			
 			// When socket/stream I/O failure, disconnected or 
-			// closing when blocked on write
+						// closing when blocked on write
 			catch (IOException e) {
 				e.printStackTrace(); // don't expect this exception here
 				break; 
@@ -163,15 +186,13 @@ public class Connection {
 	private void inputThreadRun(ObjectInputStream objInputStream,
 													Thread outputThread) {
 		// Loop only while the thread is on
-		while (this.isThreadsOn) {
+		while (this.isThreadsOn.get()) {
 			
 			try {
 				// Will block on .readObject() waiting for a message
 				Message msg = (Message) objInputStream.readObject();
 
-				if (msg == null) {
-					System.out.println("----MESSAGE NULL ----");
-				}
+
 				
 				
 				// Put message into the input blocking queue
@@ -180,11 +201,11 @@ public class Connection {
 				// Check if the message being received in a DISCONNECT
 				if (msg.getType() == MessageType.DISCONNECT) {
 					System.out.println("GOT THE MESSAGE");
-					this.isThreadsDone.set(true);
+					//this.isInputThreadDone.set(true);
 					
 					// Wake up output thread to stop waiting at .take()
-					outputThread.interrupt();
-					break;
+					//outputThread.interrupt();
+					//break;
 				}
 			} 
 			
@@ -200,16 +221,29 @@ public class Connection {
 				break;
 			}
 			
+			// From the sender shutdown of output thread
+			// When the sender shuts down the output thread with EOF
+			catch (EOFException e) {
+				
+				// The previous message was a DISCONNECT so we are fine
+				System.out.println("IN EOF EXCEPTION");
+				break;
+				
+			}
+			
 			// When a socket disconnects which kills the stream
 			// More specific than the IO exception
 			catch (SocketException e) {
 				
+				this.inputQueue.offer(new Message(MessageType._DROPOUT, -1, -1));
+				
 				// Set true, when force quit/ set again after a normal 
 				// termination (no need to but exception covers both cases).
-				this.isThreadsDone.set(true);
+				//this.isInputThreadDone.set(true);
 				
 				// Wake up output thread to stop waiting at .take()
-				outputThread.interrupt();
+				//outputThread.interrupt();
+				//e.printStackTrace();
 				break;
 			}
 			
@@ -230,6 +264,17 @@ public class Connection {
 	 */
 	public void sendMessage(Message msg) {	
 		this.outputQueue.offer(msg); // drop into queue
+		
+		if (msg.getType() == MessageType.DISCONNECT) {
+			
+			try {
+				this.outputThread.join(1000); // give the output thread up to a second do do a flush
+			} catch (InterruptedException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			} 
+			
+		}
 	}
 	
 	/**
@@ -250,7 +295,7 @@ public class Connection {
 	 * @author Daniel Shapiro
 	 */
 	public void turnThreadsOff() {
-		this.isThreadsOn = false;
+		this.isThreadsOn.set(false);
 	}
 	
 	/**
@@ -260,6 +305,6 @@ public class Connection {
 	 * @return A boolean, true that the threads are stopped, false otherwise.
 	 */
 	public boolean getIsThreadsDone() {
-		return this.isThreadsDone.get();
+		return this.isOutputThreadDone.get() && this.isInputThreadDone.get();
 	}
 }

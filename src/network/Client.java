@@ -92,10 +92,18 @@ public class Client {
 	public void closeConnection() throws IOException {
 		
 		// Turn off the infinite loops for the threads
-		this.connectionObj.turnThreadsOff();
+		//this.connectionObj.turnThreadsOff();
 		
 		// Loop until the atomic boolean is set to true
-		while (!this.connectionObj.getIsThreadsDone()) {}
+		//while (!this.connectionObj.getIsThreadsDone()) {}
+		
+		//this.connectionSocket.close(); // close the socket
+		
+		this.connectionSocket.shutdownOutput(); // close the socket
+		System.out.println("After shut down");
+		
+		sendMessage(MessageType._ENDSENDER, -1, -1);
+		
 		
 		this.connectionSocket.close(); // close the socket
 	}
