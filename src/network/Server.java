@@ -59,6 +59,7 @@ public class Server {
 	public void connectToClient() throws IOException {
 		this.serverSocketObj = new ServerSocket(this.portNum);
 		System.out.println("Waiting for client to connect...");
+	
 		this.connectionSocket = this.serverSocketObj.accept();
 		
 		// Create the input and output streams for the msg objects
@@ -71,7 +72,18 @@ public class Server {
 	}
 	
 	public void closeConnection() throws IOException {
+		
+		this.connectionObj.turnThreadsOff();
+		
+		// Loop until the atomic boolean is set to true
+		while (!this.connectionObj.getIsThreadsDone()) {}
+		
 		this.connectionSocket.close();
+
+	}
+	
+	public boolean isConnectionDown() {
+		return this.connectionObj.getIsThreadsDone();
 	}
 	
 	/**

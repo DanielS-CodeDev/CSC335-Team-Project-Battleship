@@ -3,6 +3,7 @@ package network;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.net.ConnectException;
 import java.net.Socket;
 
 import network.Message.MessageType;
@@ -55,7 +56,7 @@ public class Client {
 	 * server or any other undefined IO issues occur
 	 */
 	public void connectToServer(String address)
-			throws IOException {
+			throws IOException, ConnectException {
 		this.connectionSocket = new Socket(address, this.portNum);
 		
 		// Create the input and output streams for the msg objects
@@ -69,7 +70,17 @@ public class Client {
 	
 	public void closeConnection() throws IOException {
 		
+		this.connectionObj.turnThreadsOff();
+		
+		// Loop until the atomic boolean is set to true
+		while (!this.connectionObj.getIsThreadsDone()) {}
+		
 		this.connectionSocket.close();
+
+	}
+	
+	public boolean isConnectionDown() {
+		return this.connectionObj.getIsThreadsDone();
 	}
 	
 	/**

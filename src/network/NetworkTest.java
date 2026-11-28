@@ -1,6 +1,7 @@
 package network;
 
 import java.io.IOException;
+import java.net.ConnectException;
 import java.util.Scanner;
 
 import network.Message.MessageType;
@@ -38,6 +39,11 @@ public class NetworkTest {
 				boolean turnToTalk = true; // switch talking on and off
 				
 				while (true) {
+					
+					if (server.isConnectionDown()) {
+						System.out.println("SERVER MAIN");
+						break;
+					}
 					
 					// sends a message to the client
 					if (turnToTalk) {
@@ -108,6 +114,11 @@ public class NetworkTest {
 				// Send and receive message loop
 				while (true) {
 					
+					if (client.isConnectionDown()) {
+						System.out.println("CLIENT MAIN");
+						break;
+					}
+					
 					// 2) Check the server message
 					Message response = client.readMessage();
 					if (response != null) {
@@ -142,7 +153,12 @@ public class NetworkTest {
 				}		
 				userInput.close();
 				client.closeConnection();
+				System.out.println("CLIENT DONE?");
 			} 
+			
+			catch (ConnectException e) {
+				System.out.println("No server was found");
+			}
 			
 			// Catch-all safety net for connection or stream issues like: 
 			// server not running yet, connection drops, port is busy
@@ -160,6 +176,8 @@ public class NetworkTest {
 			System.out.println("Expected command line argument 0 for server or "
 					+ "1 for client. Got: " + args[0]);
 		}
+		
+		System.out.println(" DONE?");
 	}
 
 }
