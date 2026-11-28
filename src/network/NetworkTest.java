@@ -1,6 +1,7 @@
 package network;
 
 import java.io.IOException;
+import java.net.BindException;
 import java.net.ConnectException;
 import java.util.Scanner;
 
@@ -31,8 +32,17 @@ public class NetworkTest {
 			
 			try {
 				
-				// 1) First connect to the client with (blocking)     --- might have to put this on its own thread idk
-				server.connectToClient();
+				// 1) First connect to the client with (blocking)
+				
+				try {
+					System.out.println("Waiting for client to connect...");
+					server.connectToClient();
+				}
+				
+				catch (BindException e) {
+					System.out.println("Address is already in use.");
+					return;
+				}
 				
 				// get user input from stdin for testing
 				Scanner userInput = new Scanner(System.in);
@@ -92,11 +102,6 @@ public class NetworkTest {
 			catch (IOException e) {
 				e.printStackTrace();
 			} 
-			
-			// if a received serialized object type of a class that is not found
-			catch (ClassNotFoundException e) {
-				e.printStackTrace();
-			}
 		} 
 		
 		else if (args[0].strip().equals("1")) {
@@ -165,11 +170,6 @@ public class NetworkTest {
 			catch (IOException e) {
 				e.printStackTrace();
 			} 
-			
-			// if a received serialized object type of a class that is not found
-			catch (ClassNotFoundException e) {
-				e.printStackTrace();
-			}
 		} 
 		
 		else {
