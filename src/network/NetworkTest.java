@@ -22,7 +22,7 @@ import network.Message.MessageType;
  *
  * @author Daniel Shapiro
  * @author Kevin Arguelles
- * @version 2.0
+ * @version 3.0
  */
 public class NetworkTest {
 	
@@ -62,17 +62,16 @@ public class NetworkTest {
 				
 				userInput.close(); // Close keyboard input
 				
-				// 3) Close the connection once out of the loop and do try/ catch
-			
+				// 3) Close the connection once out of the loop
 				server.closeConnection();
 			} 
 			
-			// When an error occurred while closing the socket
+			// 4) When an error occurred while closing the socket
 			catch (IOException e) {
 				e.printStackTrace();
 			} 
 			
-			// When the connection (CTRL-C) scanner can't read anymore
+			// 5) When the connection (CTRL-C) scanner can't read anymore
 			catch (NoSuchElementException e) {
 				return;
 			}
@@ -113,7 +112,7 @@ public class NetworkTest {
 				e.printStackTrace();
 			} 
 			
-			// When the connection (CTRL-C) scanner can't read anymore
+			// 7) When the connection (CTRL-C) scanner can't read anymore
 			catch (NoSuchElementException e) {
 				return;
 			}
@@ -169,17 +168,17 @@ public class NetworkTest {
 	 * 
 	 * <p>First implement the {@link #createServer()} method.
 	 * Steps to implement:
-	 * 1) Always check before you do anything if the connection is down
-	 * (Here its basic/ not perfect in the example). This ensures that the
-	 * connection did not drop before you do something.
-	 * 2) The server always goes first so they talk first
-	 * 3) After a message is sent check to see if it was a disconnect if so
+	 * 1) The server always goes first so they talk first
+	 * 2) After a message is sent check to see if it was a disconnect if so
 	 * stop your loop.
-	 * 4) Read client message
+	 * 3) Send a normal message.
+	 * 4) Read the client response.
 	 * 5) Check if message is null. If so then there was no message, if its an
 	 * object then the server got a message.
 	 * 6) Check to see if the client wants to disconnect. If so then break out
-	 * of the loop.</p>
+	 * of the loop.
+	 * 7) Check to see if the client dropped out. If so then break out
+	 * of the loop. </p>
 	 * 
 	 * @author Daniel Shapiro
 	 * @param server A Server object that represents the server
@@ -193,19 +192,21 @@ public class NetworkTest {
 		// Send and receive message loop 
 		while (true) {
 			
-			
-			// 2) Send a message to client
+			// 1) Send a message to client
 			if (turnToTalk) {
 				System.out.print("\nEnter message to send to the client: ");
+				
+				// For testing this will block on nextLine
 				String messageString = userInput.nextLine();
 				
-				// 3) need to see if the server disconnected
+				// 2) need to see if the server disconnected
 				if (messageString.equals("exit")) {
 					server.sendMessage(MessageType.DISCONNECT, -1, -1);
 					System.out.println("Send disconnect message.");
 					break;
 				}
 				
+				// 3) Send a normal message (defaulted here to fire for testing)
 				else {
 					String[] strCoord = messageString.strip().split(" ");
 					int x = Integer.valueOf(strCoord[0]);
@@ -228,6 +229,7 @@ public class NetworkTest {
 					break;
 				}
 				
+				// 7) Check to see if the connection dropped
 				else if (response.getType() == MessageType._DROPOUT) {
 					System.out.println("Client dropped out.");
 					break;
@@ -252,17 +254,17 @@ public class NetworkTest {
 	 * I/O loop for the server.
 	 * 
 	 * <p>Steps to implement:
-	 * 1) Always check before you do anything if the connection is down
-	 * (Here its basic/ not perfect in the example). This ensures that the
-	 * connection did not drop before you do something.
-	 * 2) Check if message is null. If so then there was no message, if its an
+	 * 1) Check if message is null. If so then there was no message, if its an
 	 * object then the server got a message. Server always goes first so the
 	 * client needs to always read first.
-	 * 3) Check to see if the server wants to disconnect. If so then break out
+	 * 2) Check to see if the server wants to disconnect. If so then break out
 	 * of the loop.
+	 * 3) Check to see if the client dropped out. If so then break out
+	 * of the loop. 
 	 * 4) Send a message to the server
 	 * 5) After a message is sent check to see if it was a disconnect if so
-	 * stop your loop.</p>
+	 * stop your loop.
+	 * 6) Send a normal message.</p>
 	 * 
 	 * @author Daniel Shapiro
 	 * @param client A Client object that represents the client
@@ -276,17 +278,18 @@ public class NetworkTest {
 		// receive and send message loop
 		while (true) {
 			
-			// 2) Check if the server sent a message
+			// 1) Check if the server sent a message
 			Message response = client.readMessage();
 			if (response != null) {
 				
-				// 3) See if server wanted to disconnect
+				// 2) See if server wanted to disconnect
 				if (response.getType() == MessageType.DISCONNECT) {
 					System.out.println("Server disconnected.");
 					
 					break;
 				}
 				
+				// 3) Check to see if the connection dropped
 				else if (response.getType() == MessageType._DROPOUT) {
 					System.out.println("Server dropped out.");
 					break;
@@ -303,6 +306,8 @@ public class NetworkTest {
 			
 				// 4) Send a message to the server
 				System.out.print("\nEnter message to send to the server: ");
+				
+				// For testing this will block on nextLine
 				String messageString = userInput.nextLine();
 				
 				// 5) Check if you want to disconnect
@@ -312,6 +317,7 @@ public class NetworkTest {
 					break;
 				} 
 				
+				// 6) Send a normal message (defaulted here to fire for testing)
 				else {
 					String[] strCoord = messageString.strip().split(" ");
 					int x = Integer.valueOf(strCoord[0]);
