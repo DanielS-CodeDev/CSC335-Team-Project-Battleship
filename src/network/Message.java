@@ -1,60 +1,93 @@
 package network;
-
 import java.io.Serializable;
 
 /**
- * Represents a standardized message that can be sent between a server and a
- * client.
+ * A Serializable message that is sent between server and client that has a
+ * type and x/y coordinates.
  * 
+ * @author Daniel Shapiro
  * @author Kevin Arguelles
+ * @version 3.0
  */
 public class Message implements Serializable {
+	
+	/**
+	 * A unique version stamp for a class that is Serializable.
+	 */
 	private static final long serialVersionUID = 1L;
+	
+	/**
+	 * Type of message.
+	 */
 	private final MessageType type;
-	private final String data;
+	
+	/**
+	 * The x coordinate.
+	 */
+	private final int x;
+	
+	/**
+	 * The y coordinate.
+	 */
+	private final int y;
 	
 	/**
 	 * Represents the type of message sent.
 	 * 
+	 * @author Daniel Shapiro
 	 * @author Kevin Arguelles
 	 */
 	public enum MessageType {
-		PASSWORD,
-		VALID_PASSWORD,   // data should be null
-		INVALID_PASSWORD, // data should be null
-		CHAT,
-		DISCONNECT        // data should be null
+		FIRE,		// Assumes x/y coord are set within a valid range
+		
+		// All below ignore x/y values
+		
+		MISS,		// FIRE coord was not correct
+		HIT,		//  FIRE coord was correct
+		SUNK,		// both a HIT and the ship sunk
+		DONE,		//  both HIT, SUNK and game over
+		DISCONNECT, // a server/ client disconnected, a player sends this
+		
+		// NON-USER sent messages, only for the I/O threads
+		
+		_DROPOUT,	// Occurs when connection dropped (CTRL-C)
+		_ENDSENDER	// send to output thread to end the output thread
 	}
 	
 	/**
-	 * Constructs a message with a type and a string data associated with it.
+	 * Constructs a message with a type and the x and y coordinates.
 	 * 
 	 * @author Kevin Arguelles
-	 * @param type the type of message sent
-	 * @param data any data associated with the message (may be null)
+	 * @author Daniel Shapiro
+	 * @param A MessageType which is the type of message.
+	 * @param x an integer for the x coordinate
+	 * @param y an integer for the y coordinate
 	 */
-	public Message(MessageType type, String data) {
+	public Message(MessageType type, int x, int y) {
 		this.type = type;
-		this.data = data;
+		this.x = x;
+		this.y = y;
 	}
 	
 	/**
-	 * Returns the type of message
+	 * Retrieves the type of message.
 	 * 
 	 * @author Kevin Arguelles
-	 * @return the message type
+	 * @return A MessageType which is the type of message.
 	 */
 	public MessageType getType() {
 		return type;
 	}
 	
 	/**
-	 * Returns the data associated with the Message
+	 * Retrieves the x and y coordinates.
 	 * 
-	 * @author Kevin Arguelles
-	 * @return the message data or null
+	 * @author Daniel Shapiro
+	 * @return An integer array of length 2. Index 0 is the x coordinate and
+	 * index 1 is the y coordinate.
 	 */
-	public String getData() {
-		return data;
+	public int[] getCoordinate() {
+		int[] coordinate = {this.x, this.y};
+		return coordinate;
 	}
 }

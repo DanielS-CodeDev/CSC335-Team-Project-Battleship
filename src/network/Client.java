@@ -1,185 +1,126 @@
 package network;
-
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
-import java.util.Scanner;
-
 import network.Message.MessageType;
 
 /**
- * Represents a client using java.net.Socket. When start is called, the client
- * will have to enter the address to the server and the correct password. If 
- * the client successfully connects to the server and enters the correct
- * password, it will enter a message loop with the server until either side
- * disconnects.
+ * Client (second player) that has methods to connect to the server, close
+ * connection, read and send messages.
  * 
  * @author Kevin Arguelles
+ * @author Daniel Shapiro
+ * @version 3.0
  */
 public class Client {
-	private int port;
-	private Socket server;
-	private ObjectOutputStream output;
-	private ObjectInputStream input;
+	
+	/**
+	 * The Port number
+	 */
+	private int portNum;
+	
+	/**
+	 * The socket that is connected to the server.
+	 */
+	private Socket connectionSocket;
+	
+	/**
+	 * Object that handles the I/O for the networking
+	 */
+	private Connection connectionObj;
+	
+	/**
+	 * The object input stream for message objects
+	 */
+	private ObjectInputStream objInputStream;
+	
+	/**
+	 * The object output stream for message objects
+	 */
+	private ObjectOutputStream objOutputStream;
 	
 	/**
 	 * Instantiates a new client to communicate through a specified server port.
 	 * 
 	 * @author Kevin Arguelles
-	 * @param port the port the server uses
+	 * @param portNum An integer the port number the server uses
 	 */
 	public Client(int port) {
-		this.port = port;
+		this.portNum = port;
 	}
 	
 	/**
-	 * Attempts to connect to a server by prompting the client with an IP and
-	 * then a password to authenticate the connection. Once valid details are
-	 * provided, it will enter a message loop with the server until  either side
-	 * disconnects.
+	 * Set's up the connection between the client and server.
+	 * 
+	 * <p>Attempts to connect to the server using the provided address string
+	 * and from the port field. The I/O streams are created and also the
+	 * Connection object is created that coordinates the I/O.</p>
 	 * 
 	 * @author Kevin Arguelles
+	 * @author Daniel Shapiro
+	 * @param address a String of the expected IP address of the server
 	 * @throws IOException occurs if the client is unable to connect to the
 	 * server or any other undefined IO issues occur
-	 * @throws ClassNotFoundException if a received serialized object references
-	 * a class that is not found
 	 */
-	public void start() throws IOException, ClassNotFoundException {
-		// Get server address
-		Scanner userInput = new Scanner(System.in);
-		System.out.print("Enter server address: ");
-		String serverAddress = userInput.nextLine().strip();
+	public void connectToServer(String address) throws IOException {
 		
-		// Connect to the server and authenticate connection
-		connectToServer(serverAddress);
+		// Create the socket for the client
+		this.connectionSocket = new Socket(address, this.portNum);
 		
-		System.out.println("Send the message (exit) to close the program.\n");
+		// Create the input and output streams for the msg objects
+		this.objOutputStream = new ObjectOutputStream(
+									this.connectionSocket.getOutputStream());
+		this.objInputStream = new ObjectInputStream(
+									 this.connectionSocket.getInputStream());
 		
-		boolean clientQuit = !authenticate(userInput);
-		if (clientQuit) {
-			userInput.close();
-			server.close();
-			return;
-		}
-		
-		// Read the initial greeting from the server
-		Message response = readMessage(); 
-		System.out.println(response.getData());
-		
-		// Send and receive message loop
-		while (true) {
-			// Send a message as the client
-			System.out.print("\nEnter message to send to the server: ");
-			String messageString = userInput.nextLine();
-			if (messageString.equals("exit")) {
-				sendMessage(MessageType.DISCONNECT, null);
-				break;
-			} else {
-				sendMessage(MessageType.CHAT, messageString);
-			}
-			
-			// Server response
-			System.out.println("Waiting for server to respond.");
-			response = readMessage();
-			if (response.getType() == MessageType.DISCONNECT) {
-				System.out.println("Server disconnected.");
-				break;
-			}
-			
-			System.out.println("Message from server: " + response.getData());
-		}		
-		userInput.close();
-		server.close();
+		// Create the connection object for I/O
+		this.connectionObj = new Connection(objInputStream, objOutputStream);
 	}
 	
 	/**
-	 * Attempts to connect to the server using the provided address string and
-	 * from the port field. If the client successfully connects to the server
-	 * userInput is read for a password to send to the server and returns true
-	 * if the password is correct.
+	 * Closes the socket.
 	 * 
-	 * @author Kevin Arguelles
-	 * @param address the expected IP address of the server
-	 * @throws IOException occurs if the client is unable to connect to the
-	 * server or any other undefined IO issues occur
-	 * @throws ClassNotFoundException if a received serialized object references
-	 * a class that is not found
+	 * <p>First it shuts down the output stream, then sends a _ENDSENDER message
+	 * to the output thread to end the thread. Lastly, the socket is closed.
+	 * 
+	 * @author Daniel Shapiro
+	 * @throws IOException When an error occurred while closing the socket
 	 */
-	private void connectToServer(String address)
-			throws IOException, ClassNotFoundException {
-		server = new Socket(address, port);
+	public void closeConnection() throws IOException {
 		
-		output = new ObjectOutputStream(server.getOutputStream());
-		input = new ObjectInputStream(server.getInputStream());
+		this.connectionSocket.shutdownOutput(); // shutdown output stream
+		
+		// send a local message to end output thread
+		this.sendMessage(MessageType._ENDSENDER, -1, -1);
+
+		this.connectionSocket.close(); // close the socket
 	}
 	
 	/**
-	 * Prompts the client to enter a password to authenticate their connection
-	 * with the server. The prompt will loop until the password is correct
-	 * or the client decides to close the connection.
+	 * Sends a Message object to the server.
+	 * 
+	 * <p>Calls the send message method from the connection object.</p>
 	 * 
 	 * @author Kevin Arguelles
-	 * @param userInput a scanner that reads System.in
-	 * @return true if the client was properly authenticated and false if the
-	 * client exits early.
-	 * @throws IOException if undefined IO errors occur
-	 * @throws ClassNotFoundException if a received serialized object references
-	 * a class that is not found
+	 * @author Daniel Shapiro
+	 * @param type a MessageType, for the type of message
+	 * @param x an integer for the x coordinate
+	 * @param y an integer for the y coordinate
 	 */
-	private boolean authenticate(Scanner userInput)
-			throws IOException, ClassNotFoundException {
-		boolean incorrectPassword;
-		do {
-			System.out.print("Enter password: ");
-			String passwordString = userInput.nextLine();
-					
-			if (passwordString.equals("exit")) {
-				sendMessage(MessageType.DISCONNECT, null);
-				return false;
-			}
-					
-			sendMessage(MessageType.PASSWORD, passwordString);
-					
-			Message connectionStatus = readMessage();
-			incorrectPassword = 
-					connectionStatus.getType() == MessageType.INVALID_PASSWORD;
-					
-			if (incorrectPassword)
-				System.out.println("Invalid password. Please try again.");
-					
-		} while (incorrectPassword);
-		return true;
-	}
-	
-	/**
-	 * Sends a Message to the server with the MessageType type and a string
-	 * of data.
-	 * 
-	 * @author Kevin Arguelles
-	 * @param type the type of message sent to the server
-	 * @param data any data associated with the message (may be null)
-	 * @throws IOException if an I/O error occurs when sending the message to
-	 * the server
-	 */
-	private void sendMessage(MessageType type, String data) throws IOException {
-		output.writeObject(new Message(type, data));
-		output.flush();
+	public void sendMessage(MessageType type, int x, int y) {
+		this.connectionObj.sendMessage(new Message(type, x, y));
 	}
 	
 	/**
 	 * Reads a Message from the server. 
 	 * 
 	 * @author Kevin Arguelles
-	 * @return a message from the server
-	 * @throws IOException if an I/O error occurs when receiving a message from
-	 * the server
-	 * @throws ClassNotFoundException if a received serialized object references
-	 * a class that is not found
-	 * @throws ClassCastException if the received object cannot be casted to a
-	 * Message
+	 * @author Daniel Shapiro
+	 * @return A Message object from the server or null when there is no message
+	 * that was received.
 	 */
-	private Message readMessage() throws ClassNotFoundException, IOException {
-		return (Message) input.readObject();
+	public Message readMessage() {
+		return this.connectionObj.readMessage();
 	}
 }
