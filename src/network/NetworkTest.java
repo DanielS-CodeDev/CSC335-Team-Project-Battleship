@@ -202,7 +202,7 @@ public class NetworkTest {
 				// 3) need to see if the server disconnected
 				if (messageString.equals("exit")) {
 					server.sendMessage(MessageType.DISCONNECT, -1, -1);
-					System.out.println("I wanted to exit here");
+					System.out.println("Send disconnect message.");
 					break;
 				}
 				
@@ -276,8 +276,6 @@ public class NetworkTest {
 		// receive and send message loop
 		while (true) {
 			
-			
-			
 			// 2) Check if the server sent a message
 			Message response = client.readMessage();
 			if (response != null) {
@@ -310,6 +308,7 @@ public class NetworkTest {
 				// 5) Check if you want to disconnect
 				if (messageString.equals("exit")) {
 					client.sendMessage(MessageType.DISCONNECT, -1, -1);
+					System.out.println("Sent disconnect message.");
 					break;
 				} 
 				

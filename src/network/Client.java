@@ -99,7 +99,7 @@ public class Client {
 		
 		//this.connectionSocket.close(); // close the socket
 		
-		this.connectionSocket.shutdownOutput(); // close the socket
+		this.connectionSocket.shutdownOutput(); // shut down output stream
 		//System.out.println("After shut down");
 		
 		sendMessage(MessageType._ENDSENDER, -1, -1);

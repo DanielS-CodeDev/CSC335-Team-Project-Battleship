@@ -60,7 +60,7 @@ public class Connection {
 		
 		// Create the input thread (receiving from other player)
 		Thread inputThread = new Thread(() -> {
-			inputThreadRun(objInputStream, outputThread);
+			inputThreadRun(objInputStream);
 		});
 		inputThread.start();
 	}
@@ -68,18 +68,15 @@ public class Connection {
 	/**
 	 * The helper method that will be put into the lambda for the output thread.
 	 * 
-	 * <p>This is the run() for the thread. It loops infinitely until an
-	 * exception is hit or the loop is turned off with isThreadOn field. This
+	 * <p>This is the run() for the thread. Loops infinitely until a break. This
 	 * thread blocks on the .take() method for the blocking queue. Once a object
 	 * is in the queue it is then taken and written to the output stream. The
 	 * stream is flushed so the message does not stay in the buffer before being
-	 * sent out. Once flushed it checks to see if the message a DISCONNECT. If
-	 * so then the atomic boolean is set to true to shut down both threads. The
-	 * method does handle two exceptions. The InterruptedException occurs if the
-	 * input thread sends an interrupt to this thread. This tells the thread to
-	 * not wait on .take() any more and the exception occurs. If the threads
-	 * are going down then it just breaks otherwise it prints a stack trace to
-	 * the terminal.</p>
+	 * sent out. If the message in the queue was an _ENDSENDER that means the
+	 * main thread sent a message on the local side that the connection is
+	 * going down so the thread must break. If the thread breaks after a
+	 * socket exception that means something was sent to the queue after
+	 * connection went down so it could not write anymore so it breaks.</p>
 	 * 
 	 * @author Daniel Shapiro
 	 * @param objOutputStream is a ObjectOutputStream that the messages from the
@@ -87,149 +84,97 @@ public class Connection {
 	 */
 	private void outputThreadRun(ObjectOutputStream objOutputStream) {
 		
-		// Loop only while the thread is on
 		while (true) {
 			
 			try {
 				// Will block on .take() waiting for a message
 				Message msg = this.outputQueue.take();
-				
+
+				// Check to see if main thread says we are shutting down
 				if (msg.getType() == MessageType._ENDSENDER) {
-				//	this.isOutputThreadDone.set(true);
 					break;
 				}
 				
 				// Write the message to the stream and flush it
 				objOutputStream.writeObject(msg);
 				objOutputStream.flush();
-				
-				// Check if the message being sent in a DISCONNECT
-				//if (msg.getType() == MessageType.DISCONNECT) {
-				//	this.isOutputThreadDone.set(true);
-					//break;
-				//}
-				
-
 			} 
 			
 			// When a socket disconnects which kills the stream
-			// More specific than the IO exception
 			catch (SocketException e) {
 				
-		
+				// In test example got blocked on input, the input when through
+				// after connection droped with a CTRL-C so the .writeObject
+				// failed and caused the exception
 				break;
 			}
 			
-			// When interrupt is sent, tells thread to stop waiting for .take()
-			catch (InterruptedException e) {
-				
-				
-				// dont send an interrupt
-				e.printStackTrace(); 
+			// Interrupt: when an interrupt is sent, telling thread to 
+			// stop waiting for .take()
+			// IOException: When socket/stream I/O failure, disconnected or 
+			// closing when blocked on write
+			catch (InterruptedException | IOException e) {
+				e.printStackTrace(); // Do not expect to get these exceptions
 				break;
-				
 			}
-			
-			// When socket/stream I/O failure, disconnected or 
-						// closing when blocked on write
-			catch (IOException e) {
-				e.printStackTrace(); // don't expect this exception here
-				break; 
-			} 
 		}	
 	}
 	
 	/**
 	 * The helper method that will be put into the lambda for the input thread.
 	 * 
-	 * <p>This is the run() for the thread. It loops infinitely until an
-	 * exception is hit or the loop is turned off with isThreadOn field. This
-	 * thread blocks on the .readObject() method waiting for an object from the
-	 * input stream. Once a object is received then it is put into the input
-	 * queue. Once added to the queue it checks to see if the received message 
-	 * was a DISCONNECT. If so then the atomic boolean is set to true to shut
-	 * down both threads and an interrupt is sent to the output thread to stop
-	 * waiting on .take(). The method does handle four exceptions. The
-	 * SocketException occurs when the socket is closed or forced to close due
-	 * to a terminal window closing which kills the stream the thread is blocked
-	 * waiting on. It turns the atomic boolean true and also sends an interrupt
-	 * to the output thread to stop waiting on the .take(). If the closer of the
-	 * streams occurs because of the output thread, calling interrupt on it will
-	 * not cause an issue it just sends an interrupt to a finished thread. The
-	 * other exceptions print stack traces.</p>
+	 * <p>This is the run() for the thread. Loops infinitely until a break. This
+	 * thread blocks on the .readObject() method for input stream. Once an
+	 * object can be read in then it puts the object message into the input
+	 * queue. If the input stream occurred an EOF from the other side by
+	 * shutting down its output thread then break since it means we are
+	 * disconnecting. If a SocketException occurs that means the other side
+	 * dropped out so locally a _DROPOUT message is sent up to main through the
+	 * input queue notifying the main thread that the other side dropped
+	 * out.</p>
 	 * 
 	 * @author Daniel Shapiro
 	 * @param objInputStream is a ObjectInputStream that read's objects from.
-	 * @param outputThread is a Thread that is the output thread, used to send
-	 * interrupts that tells the thread to stop waiting on .take().
 	 */
-	private void inputThreadRun(ObjectInputStream objInputStream,
-													Thread outputThread) {
-		// Loop only while the thread is on
+	private void inputThreadRun(ObjectInputStream objInputStream) {
 		while (true) {
 			
 			try {
 				// Will block on .readObject() waiting for a message
 				Message msg = (Message) objInputStream.readObject();
 
-
-				
-				
 				// Put message into the input blocking queue
 				this.inputQueue.offer(msg);
-				
-				// Check if the message being received in a DISCONNECT
-				//if (msg.getType() == MessageType.DISCONNECT) {
-					//System.out.println("GOT THE MESSAGE");
-					//this.isInputThreadDone.set(true);
-					
-					// Wake up output thread to stop waiting at .take()
-					//outputThread.interrupt();
-					//break;
-				//}
 			} 
 			
-			//Rebuild of object from bytes cannot find .class for the name given
-			catch (ClassNotFoundException e) {
+			// ClassNotFound: Rebuild of object from bytes cannot find .class 
+			// for the name given
+			// ClassCast: Occurs when cast to message object from readObject is
+			// incorrect
+			catch (ClassNotFoundException | ClassCastException e) {
 				e.printStackTrace(); // don't expect this exception here
 				break;
 			}
 			
-			// Occurs when cast to message from readObject is incorrect
-			catch (ClassCastException e) {
-				e.printStackTrace(); // don't expect this exception here
-				break;
-			}
-			
-			// From the sender shutdown of output thread
-			// When the sender shuts down the output thread with EOF
+			// When sender shuts down the output stream with EOF
 			catch (EOFException e) {
 				
 				// The previous message was a DISCONNECT so we are fine
-				//System.out.println("IN EOF EXCEPTION");
+				// Output stream only shuts down when main thread 
+				// reads DISCONNECT
 				break;
-				
 			}
-			
-			// When a socket disconnects which kills the stream
-			// More specific than the IO exception
+
+			// When other side CTRL-C'd so socket disconnected
 			catch (SocketException e) {
-				
-				// Local message to say other side dropped out
-				this.inputQueue.offer(new Message(MessageType._DROPOUT, -1, -1));
-				
-				// Set true, when force quit/ set again after a normal 
-				// termination (no need to but exception covers both cases).
-				//this.isInputThreadDone.set(true);
-				
-				// Wake up output thread to stop waiting at .take()
-				//outputThread.interrupt();
-				//e.printStackTrace();
+				// Send a local message to the input queue so main knows that
+				// the other side dropped out
+				this.inputQueue.offer(new Message(MessageType._DROPOUT, -1,-1));
 				break;
 			}
 			
-			// When socket/stream I/O failure, disconnected or 
-			// closing when blocked on read
+			// When socket/stream I/O failure, disconnected or closing when
+			// blocked on read
 			catch (IOException e) {
 				e.printStackTrace(); // don't expect this exception here
 				break;	

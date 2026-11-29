@@ -107,7 +107,7 @@ public class Server {
 		// Loop until the atomic boolean is set to true
 		//while (!this.connectionObj.getIsThreadsDone()) {}
 		
-		this.connectionSocket.shutdownOutput(); // close the socket
+		this.connectionSocket.shutdownOutput(); // shutdown output
 		//System.out.println("After shut down");
 		
 		// send a local message
