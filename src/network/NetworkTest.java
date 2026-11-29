@@ -193,12 +193,6 @@ public class NetworkTest {
 		// Send and receive message loop 
 		while (true) {
 			
-			// 1) Before you do anything always check this.
-			if (server.isConnectionDown()) {
-				System.out.println(
-							"SERVER (MAIN CODE) -- CONNECTION DOWN");
-				break;
-			}
 			
 			// 2) Send a message to client
 			if (turnToTalk) {
@@ -248,9 +242,9 @@ public class NetworkTest {
 			}
 			
 			// Can comment or uncomment to see threads not blocking
-			//else {
-			//	System.out.println("SEVER NOT BLOCKED");
-			//}
+			else {
+				System.out.println("SEVER NOT BLOCKED");
+			}
 		}
 	}
 	
@@ -282,11 +276,7 @@ public class NetworkTest {
 		// receive and send message loop
 		while (true) {
 			
-			// 1) Before you do anything always check this.
-			if (client.isConnectionDown()) {
-				System.out.println("CLIENT (MAIN CODE) -- CONNECTION DOWN");
-				break;
-			}
+			
 			
 			// 2) Check if the server sent a message
 			Message response = client.readMessage();
@@ -333,9 +323,9 @@ public class NetworkTest {
 				turnToTalk = false;
 			}
 			// Can comment or uncomment to see threads not blocking
-			//else {
-			//	System.out.println("CLIENT NOT BLOCKED");
-			//}
+			else {
+				System.out.println("CLIENT NOT BLOCKED");
+			}
 		}
 	}
 }

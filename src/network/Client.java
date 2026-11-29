@@ -100,27 +100,14 @@ public class Client {
 		//this.connectionSocket.close(); // close the socket
 		
 		this.connectionSocket.shutdownOutput(); // close the socket
-		System.out.println("After shut down");
+		//System.out.println("After shut down");
 		
 		sendMessage(MessageType._ENDSENDER, -1, -1);
 		
 		
 		this.connectionSocket.close(); // close the socket
 	}
-	
-	/**
-	 * Used to check if the connection for I/O is down or not.
-	 * 
-	 * <p>If the threads are down then the connection between the client and
-	 * server has to be down</p>
-	 * 
-	 * @author Daniel Shapiro
-	 * @return A boolean true that the connection between server and client is
-	 * down, false otherwise.
-	 */ 
-	public boolean isConnectionDown() {
-		return this.connectionObj.getIsThreadsDone();
-	}
+
 	
 	/**
 	 * Sends a Message object to the server.
