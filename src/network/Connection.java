@@ -1,9 +1,7 @@
 package network;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.atomic.AtomicBoolean;
 import network.Message.MessageType;
-
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -15,7 +13,7 @@ import java.net.SocketException;
  * output between them using threading.
  * 
  * @author Daniel Shapiro
- * @version 1.0
+ * @version 2.0
  */
 public class Connection {
 	
@@ -31,8 +29,9 @@ public class Connection {
 	 */
 	private BlockingQueue<Message> outputQueue;
 	
-	
-	
+	/**
+	 * Refers to the output thread.
+	 */
 	private Thread outputThread;
 	
 	
@@ -183,7 +182,11 @@ public class Connection {
 	}
 	
 	/**
-	 * Props the message object into the output queue.
+	 * Drops the message object into the output queue.
+	 * 
+	 * <p>If the message type is DISCONNECT then it forces the main thread to
+	 * wait at least a second so the output thread has time to flush the
+	 * message.</p> 
 	 * 
 	 * @author Daniel Shapiro
 	 * @param msg a Message object of the message that needs to be sent out.
@@ -191,18 +194,19 @@ public class Connection {
 	public void sendMessage(Message msg) {	
 		this.outputQueue.offer(msg); // drop into queue
 		
+		// Check if the message that was dropped into the queue was DISCONNECT
 		if (msg.getType() == MessageType.DISCONNECT) {
 			
-			// issue before was we dropped into queue and main thread closed stream
-			// so join forces main to wait at least a second for output thread to flush
-			
+			// Before we dropped it into the queue and the main thread closed
+			// the stream to fast before it could flush so .join forces main to
+			// wait at least a second for output thread to flush the stream
 			try {
-				this.outputThread.join(1000); // give the output thread up to a second do do a flush
-			} catch (InterruptedException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			} 
+				this.outputThread.join(1000);
+			}
 			
+			catch (InterruptedException e) {
+				e.printStackTrace(); // don't expect to get this exception
+			} 
 		}
 	}
 	
@@ -216,6 +220,4 @@ public class Connection {
 	public Message readMessage() {
 		return this.inputQueue.poll();
 	}
-	
-	
 }
