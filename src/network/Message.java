@@ -7,7 +7,7 @@ import java.io.Serializable;
  * 
  * @author Daniel Shapiro
  * @author Kevin Arguelles
- * @version 2.0
+ * @version 3.0
  */
 public class Message implements Serializable {
 	
@@ -47,8 +47,11 @@ public class Message implements Serializable {
 		SUNK,		// both a HIT and the ship sunk
 		DONE,		//  both HIT, SUNK and game over
 		DISCONNECT, // a server/ client disconnected, a player sends this
-		_DROPOUT,		// User does not send. occurs when connection dropped
-		_ENDSENDER		// Read to sender end the sender thread message
+		
+		// NON-USER sent messages, only for the I/O threads
+		
+		_DROPOUT,	// Occurs when connection dropped (CTRL-C)
+		_ENDSENDER	// send to output thread to end the output thread
 	}
 	
 	/**

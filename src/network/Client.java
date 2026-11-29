@@ -11,7 +11,7 @@ import network.Message.MessageType;
  * 
  * @author Kevin Arguelles
  * @author Daniel Shapiro
- * @version 2.0
+ * @version 3.0
  */
 public class Client {
 	
@@ -81,33 +81,21 @@ public class Client {
 	/**
 	 * Closes the socket.
 	 * 
-	 * <p>Turns off the infinite loops for the threads by calling the
-	 * {@link Connection#turnThreadsOff()} method. Then loops till the threads
-	 * are finished by calling {@link Connection#getIsThreadsDone()} method.
-	 * Once the threads are finished then the socket is closed.
+	 * <p>First it shuts down the output stream, then sends a _ENDSENDER message
+	 * to the output thread to end the thread. Lastly, the socket is closed.
 	 * 
 	 * @author Daniel Shapiro
 	 * @throws IOException When an error occurred while closing the socket
 	 */
 	public void closeConnection() throws IOException {
 		
-		// Turn off the infinite loops for the threads
-		//this.connectionObj.turnThreadsOff();
+		this.connectionSocket.shutdownOutput(); // shutdown output stream
 		
-		// Loop until the atomic boolean is set to true
-		//while (!this.connectionObj.getIsThreadsDone()) {}
-		
-		//this.connectionSocket.close(); // close the socket
-		
-		this.connectionSocket.shutdownOutput(); // shut down output stream
-		//System.out.println("After shut down");
-		
-		sendMessage(MessageType._ENDSENDER, -1, -1);
-		
-		
+		// send a local message to end output thread
+		this.sendMessage(MessageType._ENDSENDER, -1, -1);
+
 		this.connectionSocket.close(); // close the socket
 	}
-
 	
 	/**
 	 * Sends a Message object to the server.
