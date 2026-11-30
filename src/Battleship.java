@@ -6,19 +6,3 @@ public class Battleship {
 		Application.launch(BattleshipView.class, args);
 	}
 }
-
-/*
-
-Click on ship
-	currentlyPlacing updates
-
-Click on Grid Square
-
-Call Controller placeShip(), check if valid
-
-Place Ship on that grid square
-
-Rotate image, place again
-
-*/
-
