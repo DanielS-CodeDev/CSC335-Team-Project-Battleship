@@ -10,11 +10,15 @@ import model.ShipEnum;
  * to the Battleship model. 
  *
  * @author Ethan Semanko
+ * @author Gabriel Lopez
  */
 public class BattleshipController {
 
     /** The game model. */
     private final BattleshipModel model;
+    
+    /** The bot opponent for single player games */
+    private BattleshipBot bot = null;
 
     /**
      * Creates a controller with a new game.
@@ -36,6 +40,20 @@ public class BattleshipController {
 
         this.model = model;
     }
+    
+    /**
+     * Creates a controller for an existing game against a bot opponent.
+     * 
+     * Pass in a brand new BattleshipModel to start a new game.
+     * 
+     * @param model existing game
+     * @param difficulty the level of difficulty the bot will be
+     * @throws IllegalArgumentException if model is null
+     */
+    public BattleshipController(BattleshipModel model, BattleshipBot.DifficultyEnum difficulty) {
+    	this(model);
+    	this.bot = new BattleshipBot(this, difficulty);
+    }
 
     /**
      * Attempts to place or reposition a ship.
@@ -49,6 +67,13 @@ public class BattleshipController {
     public boolean placeShip(int player, ShipEnum type, int[] origin,
                              OrientationEnum orientation) {
         return model.placeShip(player, type, origin, orientation);
+    }
+    
+    /**
+     * Places all five of bot's ships in random locations.
+     */
+    public void botPlaceShips() {
+    	bot.botPlaceShips();
     }
 
     /**
@@ -70,6 +95,15 @@ public class BattleshipController {
      */
     public BattleshipModel.ShotResult makeShot(int player, int x, int y) {
         return model.makeShot(player, x, y);
+    }
+    
+    /**
+     * Makes bot shoot at this player's board.
+     * 
+     * @return outcome of the shot
+     */
+    public BattleshipModel.ShotResult botMakeShot() {
+    	return bot.botMakeShot();
     }
 
     /**
