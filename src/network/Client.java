@@ -13,7 +13,7 @@ import network.Message.MessageType;
  * @author Daniel Shapiro
  * @version 3.0
  */
-public class Client {
+public class Client implements MessageSocket {
 	
 	/**
 	 * The Port number
@@ -110,6 +110,18 @@ public class Client {
 	 */
 	public void sendMessage(MessageType type, int x, int y) {
 		this.connectionObj.sendMessage(new Message(type, x, y));
+	}
+	
+	/**
+	 * Sends a Message object to the server.
+	 * 
+	 * <p>Calls the send message method from the connection object.</p>
+	 * 
+	 * @author Kevin Arguelles
+	 * @param type a MessageType, for the type of message
+	 */
+	public void sendMessage(MessageType type) {
+		this.connectionObj.sendMessage(new Message(type, -1, -1));
 	}
 	
 	/**

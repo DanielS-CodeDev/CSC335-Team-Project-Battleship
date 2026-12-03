@@ -48,8 +48,9 @@ public class Connection {
 	public Connection(ObjectInputStream objInputStream, 
 										ObjectOutputStream objOutputStream) {
 		
-		this.inputQueue = new ArrayBlockingQueue<>(5); // (5) size of the queue
-		this.outputQueue = new ArrayBlockingQueue<>(5); // (5) size of the queue
+		// make the size generous as to not drop any messages
+		this.inputQueue = new ArrayBlockingQueue<>(10);
+		this.outputQueue = new ArrayBlockingQueue<>(10);
 		
 		// Create the output thread (sending to other player)
 		 this.outputThread = new Thread(() -> {
@@ -101,9 +102,9 @@ public class Connection {
 			
 			// When a socket disconnects which kills the stream
 			catch (SocketException e) {
-				
+				this.inputQueue.offer(new Message(MessageType._DROPOUT, -1, -1));
 				// In test example got blocked on input, the input when through
-				// after connection droped with a CTRL-C so the .writeObject
+				// after connection dropped with a CTRL-C so the .writeObject
 				// failed and caused the exception
 				break;
 			}
@@ -141,6 +142,7 @@ public class Connection {
 			try {
 				// Will block on .readObject() waiting for a message
 				Message msg = (Message) objInputStream.readObject();
+				System.out.println("INPUT THREAD got: " + msg.getType());
 
 				// Put message into the input blocking queue
 				this.inputQueue.offer(msg);
@@ -157,10 +159,10 @@ public class Connection {
 			
 			// When sender shuts down the output stream with EOF
 			catch (EOFException e) {
-				
 				// The previous message was a DISCONNECT so we are fine
 				// Output stream only shuts down when main thread 
 				// reads DISCONNECT
+				this.inputQueue.offer(new Message(MessageType._DROPOUT, -1,-1));
 				break;
 			}
 

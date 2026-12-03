@@ -5,7 +5,6 @@ import java.io.ObjectOutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
 import network.Message.MessageType;
-
 /**
  * Server (first player) that has methods to connect to the client, close
  * connection, read and send messages.
@@ -14,7 +13,7 @@ import network.Message.MessageType;
  * @author Daniel Shapiro
  * @version 3.0
  */
-public class Server {
+public class Server implements MessageSocket {
 	
 	/**
 	 * The port number.
@@ -97,11 +96,10 @@ public class Server {
 	 * @throws IOException When an error occurred while closing the socket
 	 */
 	public void closeConnection() throws IOException {
-		
-		this.connectionSocket.shutdownOutput(); // shutdown output stream
-		
 		// send a local message to end output thread
 		this.sendMessage(MessageType._ENDSENDER, -1, -1);
+				
+		this.connectionSocket.shutdownOutput(); // shutdown output stream
 
 		this.connectionSocket.close(); // close the socket
 		this.serverSocketObj.close(); // close the server socket
@@ -120,6 +118,18 @@ public class Server {
 	 */
 	public void sendMessage(MessageType type, int x, int y) {
 		this.connectionObj.sendMessage(new Message(type, x, y));
+	}
+	
+	/**
+	 * Sends a Message object to the server.
+	 * 
+	 * <p>Calls the send message method from the connection object.</p>
+	 * 
+	 * @author Kevin Arguelles
+	 * @param type a MessageType, for the type of message
+	 */
+	public void sendMessage(MessageType type) {
+		this.connectionObj.sendMessage(new Message(type, -1, -1));
 	}
 	
 	/**

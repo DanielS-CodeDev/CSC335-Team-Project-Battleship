@@ -1,6 +1,9 @@
 package network;
 import java.io.Serializable;
 
+import model.OrientationEnum;
+import model.ShipEnum;
+
 /**
  * A Serializable message that is sent between server and client that has a
  * type and x/y coordinates.
@@ -39,13 +42,15 @@ public class Message implements Serializable {
 	 */
 	public enum MessageType {
 		FIRE,		// Assumes x/y coord are set within a valid range
+		HIT,
+		MISS,
 		
 		// All below ignore x/y values
-		
-		MISS,		// FIRE coord was not correct
-		HIT,		//  FIRE coord was correct
+
+		READY,      // Indicates the other player is ready
 		SUNK,		// both a HIT and the ship sunk
 		DONE,		//  both HIT, SUNK and game over
+		REMATCH,
 		DISCONNECT, // a server/ client disconnected, a player sends this
 		
 		// NON-USER sent messages, only for the I/O threads
@@ -68,6 +73,7 @@ public class Message implements Serializable {
 		this.x = x;
 		this.y = y;
 	}
+	
 	
 	/**
 	 * Retrieves the type of message.

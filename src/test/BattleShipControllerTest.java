@@ -2,6 +2,9 @@ package test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Observable;
+import java.util.Observer;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -26,7 +29,7 @@ public class BattleShipControllerTest {
      */
     @BeforeEach
     public void setUp() {
-        controller = new BattleshipController();
+        controller = new BattleshipController(true);
     }
 
     /**
@@ -52,7 +55,7 @@ public class BattleShipControllerTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new BattleshipController(null));
 
-        BattleshipModel model = new BattleshipModel();
+        BattleshipModel model = new BattleshipModel(true);
         BattleshipController existing =
                 new BattleshipController(model);
 
@@ -118,17 +121,104 @@ public class BattleShipControllerTest {
      * Tests that the controller can reset a game.
      */
     @Test
-    public void testReset() {
+    public void testResetGameSingleplayer() {
         placeFleet(1);
         controller.setPlayerReady(1);
 
-        controller.resetGame();
+        controller.resetGame(true);
 
         assertFalse(controller.isPlayerReady(1));
         assertFalse(controller.isFleetComplete(1));
 
         assertEquals(1, controller.getCurrentPlayer());
         assertEquals(0, controller.getWinner());
+    }
+    
+    /**
+     * Tests the new controllers constructors made for multiplayer.
+     * 
+     * @author Kevin Arguelles
+     */
+    @Test
+    public void testConstructors2() {
+    	assertThrows(IllegalStateException.class, () -> {
+    		new BattleshipController(false);
+    	});
+    	// The turn should always start at one regardless of which ever player
+    	// the controller represents
+    	controller = new BattleshipController(false, 1);
+    	assertEquals(1, controller.getCurrentPlayer());
+    	controller = new BattleshipController(false, 2);
+    	assertEquals(1, controller.getCurrentPlayer());
+    }
+    
+    /**
+     * 
+     */
+    @Test
+    public void testRestGameMultiplayer() {
+    	controller = new BattleshipController(false, 1);
+    	placeFleet(1);
+        controller.setPlayerReady(1);
+        assertTrue(controller.isFleetComplete(2));
+        
+        controller.resetGame(false, 1);
+
+        assertFalse(controller.isPlayerReady(1));
+        assertFalse(controller.isPlayerReady(2));
+        assertFalse(controller.isFleetComplete(1));
+        assertTrue(controller.isFleetComplete(2));
+        assertEquals(1, controller.getCurrentPlayer());
+        assertEquals(0, controller.getWinner());
+    }
+    
+    /**
+     * 
+     */
+    @Test
+    public void testAdvanceTurn() {
+    	controller = new BattleshipController(false, 1);
+    	assertEquals(1, controller.getCurrentPlayer());
+    	controller.advanceTurn();
+    	assertEquals(2, controller.getCurrentPlayer());
+    	controller.advanceTurn();
+    	assertEquals(1, controller.getCurrentPlayer());
+    }
+    
+    /**
+     * Used to test the controller can be observed (or its internal model)
+     * 
+     * @author Kevin Arguelles
+     */
+    @SuppressWarnings("deprecation")
+	private class TestObserver implements Observer {
+    	/**
+    	 * Changes changeMe to 1
+    	 * 
+    	 * @author Kevin Arguelles
+    	 * @param o unused
+    	 * @param arg unused
+    	 */
+		@Override
+		public void update(Observable o, Object arg) {
+			changeMe = 1;
+		}
+    }
+    
+    private int changeMe = 0;
+    
+    /**
+     * Tests that the controller's internal model can be monitored for change
+     * by adding an observer.
+     * 
+     * @author Kevin Arguelles
+     */
+    @Test
+    public void testAddObserver() {
+    	TestObserver observer = new TestObserver();
+    	controller.addObserver(observer);
+    	placeFleet(1);
+    	assertEquals(1, changeMe);
     }
 }
   
