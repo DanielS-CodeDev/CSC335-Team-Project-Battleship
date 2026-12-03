@@ -26,7 +26,7 @@ public class BattleshipModelTest {
      */
     @BeforeEach
     public void setUp() {
-        model = new BattleshipModel();
+        model = new BattleshipModel(true);
     }
 
     /**
@@ -269,7 +269,7 @@ public class BattleshipModelTest {
         startGame();
 
         model.makeShot(1, 0, 0);
-        model.resetGame();
+        model.resetGame(true);
 
         assertFalse(model.didGameStart());
         assertFalse(model.isGameOver());
@@ -283,7 +283,6 @@ public class BattleshipModelTest {
         assertNull(model.getLastShotResult());
     }
     
-
 	/**
 	 * Tests recording a hit on the Board's hit map.
 	 *
@@ -318,5 +317,31 @@ public class BattleshipModelTest {
 	    assertFalse(model.wasHit(1, 9, 9));
 	}
 
+    /**
+     * 
+     */
+    @Test
+    public void testMultiplayerConstructors() {
+    	assertThrows(IllegalStateException.class, () -> {
+    		new BattleshipModel(false);
+    	});
+    	assertThrows(IllegalStateException.class, () -> {
+    		new BattleshipModel(true, 1);
+    	});
+    	model = new BattleshipModel(false, 1);
+    }
+    
+    /**
+     * 
+     */
+    @Test
+    public void testAdvanceTurn() {
+    	model = new BattleshipModel(false, 1);
+    	assertEquals(1, model.getCurrentPlayer());
+    	model.advanceTurn();
+    	assertEquals(2, model.getCurrentPlayer());
+    	model.advanceTurn();
+    	assertEquals(1, model.getCurrentPlayer());
+    }
 }
   

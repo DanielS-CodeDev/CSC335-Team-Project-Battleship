@@ -1,6 +1,9 @@
 package controller;
 
 import model.BattleshipModel;
+
+import java.util.Observer;
+
 import model.BattleshipBoard;
 import model.OrientationEnum;
 import model.ShipEnum;
@@ -21,12 +24,25 @@ public class BattleshipController {
     private BattleshipBot bot = null;
 
     /**
-     * Creates a controller with a new game.
+     * Creates a controller with a new game starting as a singleplayer or 
+     * multiplayer game.
+     * 
+     * @param singleplayer specifies if the model starts as a single player game
      */
-    public BattleshipController() {
-        this(new BattleshipModel());
+    public BattleshipController(boolean singleplayer) {
+        this(new BattleshipModel(singleplayer));
     }
-
+    
+    /**
+     * Creates a controller with a new game starting as a singleplayer or 
+     * multiplayer game.
+     * 
+     * @param singleplayer specifies if the model starts as a single player game
+     */
+    public BattleshipController(boolean singleplayer, int player) {
+        this(new BattleshipModel(singleplayer, player));
+    }
+    
     /**
      * Creates a controller for an existing game.
      *
@@ -53,6 +69,15 @@ public class BattleshipController {
     public BattleshipController(BattleshipModel model, BattleshipBot.DifficultyEnum difficulty) {
     	this(model);
     	this.bot = new BattleshipBot(this, difficulty);
+    }
+
+    public void advanceTurn() {
+    	model.advanceTurn();
+    }
+    
+    @SuppressWarnings("deprecation")
+	public void addObserver(Observer observer) {
+    	model.addObserver(observer);
     }
 
     /**
@@ -229,8 +254,23 @@ public class BattleshipController {
     /**
      * Resets the game for a new match.
      * Only call after both clients agree to a rematch.
+     * 
+     * @author Kevin Arguelles
+     * @author Ethan Semanko
+     * @param singleplayer true if singleplayer false if multiplayer
      */
-    public void resetGame() {
-        model.resetGame();
+    public void resetGame(boolean singleplayer) {
+        model.resetGame(singleplayer);
+    }
+    
+    /**
+     * Resets the game for a new match.
+     * Only call after both clients agree to a rematch.
+     * 
+     * @author Kevin Arguelles
+     * @param true if singleplayer false if multiplayer
+     */
+    public void resetGame(boolean singleplayer, int player) {
+        model.resetGame(singleplayer, player);
     }
 }

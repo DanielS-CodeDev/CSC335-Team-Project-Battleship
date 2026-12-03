@@ -21,7 +21,10 @@ public class BattleshipModel extends Observable{
     }
 
     private static final int SIZE = 10;
-
+    
+    private boolean singleplayer;
+    private int userPlayer;
+ 
     private BattleshipBoard player1Board;
     private BattleshipBoard player2Board;
 
@@ -30,9 +33,10 @@ public class BattleshipModel extends Observable{
 
     private boolean player1Ready;
     private boolean player2Ready;
+    
     private boolean gameStarted;
     private boolean gameOver;
-
+    
     private int currentPlayer;
     private int winner;
 
@@ -40,11 +44,38 @@ public class BattleshipModel extends Observable{
 
     /**
      * Creates an empty game.
+     * 
+     * @param singleplayer specifies if the model starts as a single player game
      */
-    public BattleshipModel() {
-        resetGame();
+    public BattleshipModel(boolean singleplayer) {
+    	if (!singleplayer)
+    		throw new IllegalStateException("This constructor is meant for "
+    				+ "singleplayer games.");
+        resetGame(singleplayer);
     }
-
+    
+    /**
+     * Creates an empty game.
+     * 
+     * @param singleplayer specifies if the model starts as a single player game
+     */
+    public BattleshipModel(boolean singleplayer, int player) {
+        resetGame(singleplayer, player);
+    }
+    
+    /**
+     * Advances the game to the next turn (in multiplayer only).
+     * 
+     * @author Kevin Arguelles
+     * @throws IllegalStateException if this method is called in singleplayer
+     */
+    public void advanceTurn() {
+    	if (singleplayer)
+    		throw new IllegalStateException("This method is meant for "
+    				+ "multiplayer games.");
+    	currentPlayer = (currentPlayer % 2) + 1;
+    }
+    
     /**
      * Returns a player's board for trusted code only.
      * Do not send this to the opponent.
@@ -141,6 +172,9 @@ public class BattleshipModel extends Observable{
      * @return true if the fleet is complete
      */
     public boolean isFleetComplete(int player) {
+    	if (!singleplayer && player != userPlayer)
+    		return true;
+    	
         Set<String> types = new HashSet<>();
 
         ArrayList<ArrayList<BattleshipShip>> grid =
@@ -178,7 +212,7 @@ public class BattleshipModel extends Observable{
             throw new IllegalStateException(
                     "The game has already started.");
         }
-
+        
         if (!isFleetComplete(player)) {
             throw new IllegalStateException(
                     "Place all five ships first.");
@@ -208,7 +242,6 @@ public class BattleshipModel extends Observable{
         checkPlayer(player);
         return player == 1 ? player1Ready : player2Ready;
     }
-
 
 	/**
 	 * Fires a shot at the opposing player's board.
@@ -456,9 +489,14 @@ public class BattleshipModel extends Observable{
      * 
      * @author Ethan Semanko
      * @author Kevin Arguelles
+     * @param multiplayer
+     * @param player 
      */
-    public void resetGame() {
-        player1Board = new BattleshipBoard();
+    public void resetGame(boolean singleplayer, int player) {
+    	this.singleplayer = singleplayer;
+    	this.userPlayer = player;
+    	
+    	player1Board = new BattleshipBoard();
         player2Board = new BattleshipBoard();
 
         player1Shots = new boolean[SIZE][SIZE];
@@ -474,6 +512,22 @@ public class BattleshipModel extends Observable{
         lastShotResult = null;
 
         changed();
+    }
+    
+    /**
+     * Resets both boards for a new match.
+     * 
+     * @author Ethan Semanko
+     * @author Kevin Arguelles
+     * @param singleplayer
+     * @param player 
+     * @throws IllegalStateException if this method is called in multiplayer
+     */
+    public void resetGame(boolean singleplayer) {
+        if (!singleplayer)
+        	throw new IllegalStateException("This method is meant for "
+        			+ "singleplayer.");
+        resetGame(true, -1);
     }
 
     /**
