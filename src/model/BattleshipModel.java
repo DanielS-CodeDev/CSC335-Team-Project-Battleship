@@ -541,8 +541,8 @@ public class BattleshipModel extends Observable{
     }
     
     /**
-     * Notifies observers of a model change. This changes reflects in one of the
-     * player boards.
+     * Notifies observers of a model change. The change reflects one of the two
+     * player boards 1 or 2.
      * 
      * @author Kevin Arguelles
      * @param player the player whose board got updated

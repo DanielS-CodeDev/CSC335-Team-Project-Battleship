@@ -102,7 +102,6 @@ public class Connection {
 			
 			// When a socket disconnects which kills the stream
 			catch (SocketException e) {
-				this.inputQueue.offer(new Message(MessageType._DROPOUT, -1, -1));
 				// In test example got blocked on input, the input when through
 				// after connection dropped with a CTRL-C so the .writeObject
 				// failed and caused the exception

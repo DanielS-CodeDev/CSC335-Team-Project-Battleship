@@ -70,7 +70,13 @@ public class BattleshipController {
     	this(model);
     	this.bot = new BattleshipBot(this, difficulty);
     }
-
+    
+    /**
+     * Advances the game turn in multiplayer only. Also notifies observers with
+     * a signal of 3 indicating a turn change.
+     * 
+     * @author Kevin Arguelles
+     */
     public void advanceTurn() {
     	model.advanceTurn();
     }

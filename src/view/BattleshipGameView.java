@@ -22,7 +22,7 @@ import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
-import javafx.scene.control.TextField;
+import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
@@ -30,6 +30,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import model.BattleshipModel.ShotResult;
@@ -45,6 +46,9 @@ import network.Server;
  * multiplayer.
  * 
  * Note that the singleplayer functionality does not work yet.
+ * 
+ * @author Kevin Arguelles
+ * @author Gabriel Lopez
  */
 @SuppressWarnings("deprecation")
 public class BattleshipGameView implements Observer {
@@ -98,6 +102,9 @@ public class BattleshipGameView implements Observer {
 	
 	private BattleshipMenu gameMenu;
 	
+	Label turnText;
+	private static final String[] TURN_STRINGS = {"Your turn", "Opponent's "
+			+ "turn"};
 	// Represents the player 1 or 2 for the current instance of the program
 	private int userPlayer;
 	
@@ -116,7 +123,7 @@ public class BattleshipGameView implements Observer {
 	private boolean onExitPopup = false;
 	
 	// Functional interface to return to a menu "on exiting a game"
-			private Runnable onExit;
+	private Runnable onExit;
 	
 	/**
 	 * Sets the action performed by the upon leaving a match. Expected to be
@@ -204,6 +211,7 @@ public class BattleshipGameView implements Observer {
 			try {
 				socket.closeConnection();
 			} catch (IOException e) {
+				// TODO Mostly likely the socket is already closed, address this next time
 				e.printStackTrace();
 			}
 		});
@@ -333,22 +341,20 @@ public class BattleshipGameView implements Observer {
 					if (onExitPopup)
 						return;
 					multiplayerDisconnect();
-					// Put the exit code in the event queue to it doesn't run
-					// too soon
+					// Put the exit code in the event queue to it runs on the
+					// right thread
 					onExitPopup = true;
 					Platform.runLater(() -> {
-						Platform.runLater(() -> {
-						    Alert disconnectAlert = 
-						    		new Alert(AlertType.INFORMATION,
-						            "Your opponent left the game.");
-						    disconnectAlert.setOnHidden(e -> {
-						    	onExitPopup = false;
-						        if (onExit != null) {
-						            onExit.run();
-						        }
-						    });
-						    disconnectAlert.show();
+						Alert disconnectAlert = 
+						    new Alert(AlertType.INFORMATION,
+						    		"Your opponent left the game.");
+						disconnectAlert.setOnHidden(e -> {
+						onExitPopup = false;
+						if (onExit != null) {
+							onExit.run();
+						}
 						});
+						disconnectAlert.show();
 					});
 					break;
 				default:
@@ -422,6 +428,7 @@ public class BattleshipGameView implements Observer {
 		poller.stop();
 		multiplayer = false;
 		try {
+			socket.sendMessage(MessageType.DISCONNECT);
 			socket.closeConnection();
 		} catch (IOException e) {
 			e.printStackTrace();
@@ -496,7 +503,8 @@ public class BattleshipGameView implements Observer {
 		// BorderPane will be which holds the GridPane and other components
 		BorderPane mainPane = gameMenu.getBorderPane();
 		
-		mainPane.setTop(makeHitMap());
+		Pane hitMap = makeHitMap();
+		mainPane.setTop(hitMap);
 		
 		// same size as board grid + insets
 		this.drawingBoard = new Canvas(260, 260);
@@ -508,26 +516,26 @@ public class BattleshipGameView implements Observer {
 		board.getChildren().get(1).toFront(); // Move cell canvases on top
 		mainPane.setCenter(board);
 		
-		// TODO
-		HBox cheats = new HBox();
-		cheats.setAlignment(Pos.BOTTOM_CENTER);
+		VBox bottomControls = new VBox();
+		bottomControls.setAlignment(Pos.CENTER);
 		
-		TextField rowF = new TextField();
-		TextField colF = new TextField();
+		turnText = new Label();
+		turnText.setAlignment(Pos.CENTER);
+		turnText.setVisible(false);
+		mainPane.setBottom(bottomControls);
 		
-		Button cheatTurn = new Button("Advance turn");
-		cheatTurn.setOnAction((event) -> {
-			int row = Integer.valueOf(rowF.getText());
-			int col = Integer.valueOf(colF.getText());
-			controller.makeShot(2, col, row);
-		});
+		int strIndex = controller.getCurrentPlayer() == userPlayer ? 0 : 1;
+		turnText.setText(TURN_STRINGS[strIndex]);
 		
-		cheats.getChildren().addAll(rowF, colF, cheatTurn);
-		cheats.setVisible(false);
-		mainPane.setRight(cheats);
-		
+		bottomControls.getChildren().add(makeShips());
 		// HBox of ships, only first ship set to visible
-		mainPane.setBottom(makeShips());
+		mainPane.setBottom(bottomControls);
+		
+		// Center the board
+		hitMap.translateXProperty().bind(mainPane.widthProperty()
+				.subtract(260).divide(2));
+		board.translateXProperty().bind(mainPane.widthProperty()
+				.subtract(260).divide(2));
 	}
 	
 	/**
@@ -1189,7 +1197,7 @@ public class BattleshipGameView implements Observer {
 	 */
 	@SuppressWarnings("unused")
 	private Button makeResetPlacementButton() {
-		Button resetButton = new Button("Reset Ships");
+		Button resetButton = new Button("Restart");
 		resetButton.setOnAction((event) -> {
 			GraphicsContext boardGc = drawingBoard.getGraphicsContext2D();
 			boardGc.clearRect(0, 0, drawingBoard.getWidth(),
@@ -1226,7 +1234,7 @@ public class BattleshipGameView implements Observer {
 	 */
 	@SuppressWarnings("unused")
 	private Button makeConfirmPlacementButton() {
-		Button confirmButton = new Button("Confirm Fleet Placement");
+		Button confirmButton = new Button("Confirm");
 		confirmButton.setOnAction((event) -> {
 			// ready Player's fleet in model
 		    controller.setPlayerReady(userPlayer);
@@ -1234,6 +1242,7 @@ public class BattleshipGameView implements Observer {
 		    	socket.sendMessage(MessageType.READY);
 			// clear buttons from shipBox
 			shipBox.getChildren().clear();
+			turnText.setVisible(true);
 		});
 		return confirmButton;
 	}

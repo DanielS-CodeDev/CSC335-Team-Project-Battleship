@@ -6,6 +6,8 @@ import network.Message.MessageType;
 
 /**
  * Represents a socket for sending messages.
+ * 
+ * @author Kevin Arguelles
  */
 public interface MessageSocket {
 	public void closeConnection() throws IOException;

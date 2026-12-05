@@ -2,6 +2,7 @@ package view;
 
 import network.Client;
 import network.Server;
+import network.Message.MessageType;
 
 import java.io.IOException;
 
@@ -154,8 +155,13 @@ public class BattleshipView extends Application {
 				gameView.startSingleplayer();
 			}
 		});
+		Button backButton = new Button("Back");
+		backButton.setOnAction((event) -> {
+			mainMenu.switchTo();
+		});
 		
-		buttons.getChildren().addAll(difficultyChoiceBox, startButton);
+		buttons.getChildren().addAll(difficultyChoiceBox, startButton,
+				backButton);
 	}
 	
 	/**
@@ -175,7 +181,7 @@ public class BattleshipView extends Application {
 		Button hostButton = new Button("Host Game");
 		hostButton.setOnAction((event) -> {
 			serverMenu.switchTo();
-			server = new Server(4030);
+			server = new Server(4000);
 			new Thread(() -> {
 				try {
 					server.connectToClient();
@@ -193,13 +199,16 @@ public class BattleshipView extends Application {
 			}).start();
 			
 		});
-		
 		Button joinButton = new Button("Join Game");
 		joinButton.setOnAction((event) -> {
 			clientMenu.switchTo();
 		});
+		Button backButton = new Button("Back");
+		backButton.setOnAction((event) -> {
+			mainMenu.switchTo();
+		});
 		
-		buttons.getChildren().addAll(hostButton, joinButton);
+		buttons.getChildren().addAll(hostButton, joinButton, backButton);
 	}
 	
 	/**
@@ -217,7 +226,18 @@ public class BattleshipView extends Application {
 		
 		Label info = new Label("Waiting for client to connect.");
 		info.setAlignment(Pos.CENTER);
-		connectionFields.getChildren().addAll(info);
+		
+		Button backButton = new Button("Back");
+		backButton.setOnAction((event) -> {
+			try {
+				server.closeConnection();
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+			mainMenu.switchTo();
+		});
+		
+		connectionFields.getChildren().addAll(info, backButton);
 	}
 	
 	/**
@@ -236,7 +256,7 @@ public class BattleshipView extends Application {
 		connectionFields.setAlignment(Pos.CENTER);
 		borderPane.setCenter(connectionFields);
 		
-		client = new Client(4030); // Port hard coded, doesn't really matter
+		client = new Client(4000); // Port hard coded, doesn't really matter
 		
 		HBox ipField = new HBox();
 		TextField ipInput = new TextField();
@@ -261,6 +281,17 @@ public class BattleshipView extends Application {
 
 		});
 		
-		connectionFields.getChildren().addAll(ipField, connectButton);
+		Button backButton = new Button("Back");
+		backButton.setOnAction((event) -> {
+			try {
+				client.closeConnection();
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+			mainMenu.switchTo();
+		});
+		
+		connectionFields.getChildren().addAll(ipField, connectButton,
+				backButton);
 	}
 }

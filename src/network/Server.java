@@ -14,7 +14,10 @@ import network.Message.MessageType;
  * @version 3.0
  */
 public class Server implements MessageSocket {
-	
+	/**
+	 * Necessary to determine how to handle close connection.
+	 */
+	private boolean madeConnection;
 	/**
 	 * The port number.
 	 */
@@ -53,6 +56,7 @@ public class Server implements MessageSocket {
 	 */
 	public Server(int port) {
 		this.portNum = port;
+		madeConnection = false;
 	}
 	
 	/**
@@ -83,6 +87,8 @@ public class Server implements MessageSocket {
 		
 		// Create the connection object for I/O
 		this.connectionObj = new Connection(objInputStream, objOutputStream);
+		
+		madeConnection = true;
 	}
 	
 	/**
@@ -96,13 +102,16 @@ public class Server implements MessageSocket {
 	 * @throws IOException When an error occurred while closing the socket
 	 */
 	public void closeConnection() throws IOException {
-		// send a local message to end output thread
-		this.sendMessage(MessageType._ENDSENDER, -1, -1);
-				
-		this.connectionSocket.shutdownOutput(); // shutdown output stream
-
-		this.connectionSocket.close(); // close the socket
-		this.serverSocketObj.close(); // close the server socket
+		if (madeConnection) {
+			// send a local message to end output thread
+			this.sendMessage(MessageType._ENDSENDER, -1, -1);
+					
+			this.connectionSocket.shutdownOutput(); // shutdown output stream
+		}
+		if (this.connectionSocket != null)
+			this.connectionSocket.close(); // close the socket
+		if (this.serverSocketObj != null)
+			this.serverSocketObj.close(); // close the server socket
 	}
 	
 	/**
