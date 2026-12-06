@@ -2,11 +2,9 @@ package view;
 
 import network.Client;
 import network.Server;
-import network.Message.MessageType;
 
 import java.io.IOException;
 
-import controller.BattleshipBot;
 import controller.BattleshipBot.DifficultyEnum;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -38,8 +36,10 @@ import javafx.stage.Stage;
  */
 
 public class BattleshipView extends Application {
-	
+	// Primary stage of the entire application
 	private Stage stage;
+	
+	// Menus
 	private BattleshipMenu mainMenu;
 	private BattleshipMenu singleplayerMenu;
 	private BattleshipMenu multiplayerMenu;
@@ -57,11 +57,9 @@ public class BattleshipView extends Application {
 	private Client client;
 	
 	/**
-	 * This method is called once by Battleship.java to initialize the application
-	 * and create the stage for the user to see.
+	 * This method is called once by Battleship.java to initialize the 
+	 * application and create the stage for the user to see.
 	 * 
-	 * This method calls on startNewGame() to create a new controller and create
-	 * and set all the components to the stage.
 	 * @param stage is the command line arg from Battleship.java, not used
 	 * @author Gabriel Lopez
 	 * @author Kevin Arguelles
@@ -74,7 +72,7 @@ public class BattleshipView extends Application {
 		// The game window / view is treated as a menu for simplicity
 		gameView = new BattleshipGameView(stage, WINDOW_WIDTH, WINDOW_HEIGHT);
 		
-		// Menus
+		// Remaining menu setup
 		mainMenu = new BattleshipMenu(stage, "Battleship",
 				WINDOW_WIDTH, WINDOW_HEIGHT);
 		setupMainMenu();
@@ -99,7 +97,6 @@ public class BattleshipView extends Application {
 		
 		// Start at main menu
 		mainMenu.switchTo();
-		
 		stage.show();
 	}
 	
@@ -224,6 +221,7 @@ public class BattleshipView extends Application {
 	 * 
 	 * @author Kevin Arguelles
 	 */
+	@SuppressWarnings("unused")
 	private void setupServerMenu() {
 		BorderPane borderPane = serverMenu.getBorderPane();
 		VBox connectionFields = new VBox();

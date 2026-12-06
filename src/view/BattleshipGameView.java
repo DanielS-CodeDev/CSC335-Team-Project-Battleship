@@ -170,7 +170,6 @@ public class BattleshipGameView implements Observer {
 	public void update(Observable o, Object arg) {
 		// Filter out all updates that aren't indicating one of the two players
 		if (!(arg instanceof Integer)) {
-			updateTurnIndicator();
 			return;
 		}
 		
@@ -408,6 +407,10 @@ public class BattleshipGameView implements Observer {
 			socket.sendMessage(MessageType.FIRE, col, row);
 		// Singleplayer valid shot
 		else {
+			// Return early if shot was already made or the game isn't active
+			if (!controller.didGameStart() ||
+					controller.wasShotMade(userPlayer, col, row))
+				return;
 			controller.makeShot(userPlayer, col, row);
 			switch(controller.getLastShotResult()) {
 			case ShotResult.HIT:
@@ -419,7 +422,7 @@ public class BattleshipGameView implements Observer {
 				break;
 			case ShotResult.WIN:
 				gameOverAlert("You won!");
-				break;
+				return;
 			}
 			controller.botMakeShot();
 			switch(controller.getLastShotResult()) {
@@ -431,7 +434,7 @@ public class BattleshipGameView implements Observer {
 				break;
 			case ShotResult.WIN:
 				gameOverAlert("You lost!");
-				break;
+				return;
 			}
 		}
 	}
@@ -533,7 +536,10 @@ public class BattleshipGameView implements Observer {
 			Platform.runLater(() -> {
 				Optional<ButtonType> result = overAlert.showAndWait();
 				if (result.isPresent() && result.get() == rematch) {
-					// REMATCH LOGIC
+					controller.resetGame(!multiplayer, userPlayer);
+					curOrigin = null;
+				    curEnd = null;
+				    setupGameMenu();
 				} else { // QUIT
 					if (onExit != null) {
 						onExit.run();
@@ -1347,11 +1353,13 @@ public class BattleshipGameView implements Observer {
 		    if (multiplayer) {
 		    	socket.sendMessage(MessageType.READY);
 		    	updateTurnIndicator();
-			} else
+			} else {
 		    	controller.botPlaceShips();
+			}
 			// clear buttons from shipBox
 			shipBox.getChildren().clear();
-			turnText.setVisible(true);
+			if (multiplayer)
+				turnText.setVisible(true);
 		});
 		confirmButton.setAlignment(Pos.CENTER);
 		return confirmButton;
