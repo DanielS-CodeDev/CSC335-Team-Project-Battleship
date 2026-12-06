@@ -178,6 +178,14 @@ public class BattleshipBot {
 			// uses curDirection and prevHit to make next shot on damaged ship
 			result = followUpShot();
 		}
+		
+		/*
+		System.out.println(prevGuess[0]);
+		System.out.println(prevGuess[1]);
+		System.out.println(result.name());
+		System.out.println();
+		*/
+		
 		// update prevHit if needed
 		if(result == ShotResult.HIT || result == ShotResult.SUNK) {
 			prevHit = prevGuess;
@@ -647,7 +655,7 @@ public class BattleshipBot {
 			for(int j = 0; j < BOARDSIZE; j++) {
 				int[] coords = {i, j};
 				// if coord belongs to sunk ship, add it to sunkCoords
-				if(grid.get(i).get(j).getShipName().equals(sunkShip)) {
+				if(grid.get(i).get(j) != null && grid.get(i).get(j).getShipName().equals(sunkShip)) {
 					sunkCoords.add(coords);
 				}
 			}
