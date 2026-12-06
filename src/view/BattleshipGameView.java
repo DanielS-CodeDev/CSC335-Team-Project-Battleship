@@ -31,7 +31,6 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import model.BattleshipModel;
@@ -60,7 +59,7 @@ public class BattleshipGameView implements Observer {
 	private BattleshipController controller;
 		
 	// Bottom HBox that holds player's ships before fleet placement
-	private HBox shipBox;
+	private StackPane shipBox;
 		
 	// this is the Canvas Node on top of board, used for drawing ships
 	private Canvas drawingBoard;
@@ -104,9 +103,10 @@ public class BattleshipGameView implements Observer {
 	
 	private BattleshipMenu gameMenu;
 	
+	// Turn display
+	boolean isOpponentReady;
 	Label turnText;
-	private static final String[] TURN_STRINGS = {"Your turn", "Opponent's "
-			+ "turn"};
+
 	// Represents the player 1 or 2 for the current instance of the program
 	private int userPlayer;
 	
@@ -139,6 +139,25 @@ public class BattleshipGameView implements Observer {
 	}
 	
 	/**
+	 * Updates the turn indicator using the state of the game.
+	 */
+	public void updateTurnIndicator() {
+		if (placementPhase)
+			return;
+		if (!controller.isFleetComplete(userPlayer)) {
+			turnText.setVisible(false);
+			return;
+		}
+		turnText.setVisible(true);
+		if (!isOpponentReady)
+			turnText.setText("Waiting for opponent...");
+		else if (controller.getCurrentPlayer() == userPlayer)
+			turnText.setText("Your turn");
+		else
+			turnText.setText("Opponent's turn");
+		return;
+	}
+	/**
 	 * Updates the board of the player who received a change by drawing white
 	 * and red pegs.
 	 * 
@@ -151,10 +170,7 @@ public class BattleshipGameView implements Observer {
 	public void update(Observable o, Object arg) {
 		// Filter out all updates that aren't indicating one of the two players
 		if (!(arg instanceof Integer)) {
-			if (controller.getCurrentPlayer() == userPlayer)
-				turnText.setText(TURN_STRINGS[0]);
-			else
-				turnText.setText(TURN_STRINGS[1]);
+			updateTurnIndicator();
 			return;
 		}
 		
@@ -224,8 +240,6 @@ public class BattleshipGameView implements Observer {
 	}
 	
 	/**
-	 * // FIXME STILL NOT FULLY WORKING
-	 * 
 	 * Starts a singleplayer game.
 	 * 
 	 * @author Kevin Arguelles
@@ -264,6 +278,7 @@ public class BattleshipGameView implements Observer {
 		multiplayer = !singleplayer;
 		controller.addObserver(this);
 		
+		isOpponentReady = false;
 		userWantsRematch = false;
 		opponentWantsRematch = false;
 		
@@ -311,6 +326,8 @@ public class BattleshipGameView implements Observer {
 				switch (message.getType()) {
 				case MessageType.READY:
 					controller.setPlayerReady(opponentOf(userPlayer));
+					isOpponentReady = true;
+					updateTurnIndicator();
 					break;
 				case MessageType.FIRE:
 					// Register the opponent shot and send back the result
@@ -320,26 +337,18 @@ public class BattleshipGameView implements Observer {
 					break;
 				// Received result of shooting on opponent's board
 				case MessageType.HIT:
-					coords = message.getCoordinate();
-					drawHitMarker(hitMapCanvases[coords[0]][coords[1]], true);
-					controller.advanceTurn();
+					processShotResult(message, true);
 					break;
 				case MessageType.MISS:
-					coords = message.getCoordinate();
-					drawHitMarker(hitMapCanvases[coords[0]][coords[1]], false);
-					controller.advanceTurn();
+					processShotResult(message, false);
 					break;
 				case MessageType.SUNK:
-					coords = message.getCoordinate();
-					drawHitMarker(hitMapCanvases[coords[0]][coords[1]], true);
-					controller.advanceTurn();
+					processShotResult(message, true);
 					// Notify player they sunk a ship
 					enemySinkAlert();
 					break;
 				case MessageType.DONE: // Player win
-					coords = message.getCoordinate();
-					drawHitMarker(hitMapCanvases[coords[0]][coords[1]], true);
-					controller.advanceTurn();
+					processShotResult(message, true);
 					// Game over menu
 					gameOverAlert("You won!");
 					break;
@@ -428,7 +437,25 @@ public class BattleshipGameView implements Observer {
 	}
 	
 	/**
+	 * Processes the result of a user;s shot made at the coordinates coords.
+	 * 
+	 * Note: Indented for multiplayer
+	 * 
+	 * @author Kevin Arguelles
+	 * @param message a message sent from the opponent
+	 * @param isHit true if hit false if miss
+	 */
+	private void processShotResult(Message message,
+			boolean isHit) {
+		int[] coords = message.getCoordinate();
+		drawHitMarker(hitMapCanvases[coords[0]][coords[1]], isHit);
+		controller.advanceTurn();
+		updateTurnIndicator();
+	}
+	/**
 	 * Processes an opponent's shot made at the coordinates coords.
+	 * 
+	 * Note: Indented for multiplayer
 	 * 
 	 * @author Kevin Arguelles
 	 * @param coords coordinates specified by {col, row}
@@ -440,6 +467,7 @@ public class BattleshipGameView implements Observer {
 			return;
 				
 		controller.makeShot(opponentOf(userPlayer), coords[0], coords[1]);
+		updateTurnIndicator();
 		
 		switch (controller.getLastShotResult()) {
 		case ShotResult.HIT:
@@ -450,7 +478,6 @@ public class BattleshipGameView implements Observer {
 			break;
 		case ShotResult.SUNK:
 			socket.sendMessage(MessageType.SUNK, coords[0], coords[1]);
-			enemySinkAlert();
 			break;
 		case ShotResult.WIN: // Player loss
 			socket.sendMessage(MessageType.DONE, coords[0], coords[1]);
@@ -496,6 +523,7 @@ public class BattleshipGameView implements Observer {
 	 * @param message a message string displayed by the alert.
 	 */
 	private void gameOverAlert(String message) {
+		turnText.setVisible(false);
 		ButtonType rematch = new ButtonType("Rematch", ButtonData.OK_DONE);
 		ButtonType quit = new ButtonType("Quit", ButtonData.CANCEL_CLOSE);
 		Alert overAlert = new Alert(AlertType.INFORMATION, message,
@@ -588,12 +616,10 @@ public class BattleshipGameView implements Observer {
 		turnText = new Label();
 		turnText.setAlignment(Pos.BOTTOM_CENTER);
 		turnText.setVisible(false);
-		mainPane.setBottom(bottomControls);
 		
-		int strIndex = controller.getCurrentPlayer() == userPlayer ? 0 : 1;
-		turnText.setText(TURN_STRINGS[strIndex]);
+		turnText.setText("Waiting for opponent...");
 		
-		HBox ships = makeShips();
+		StackPane ships = makeShips();
 		ships.setAlignment(Pos.BOTTOM_LEFT);
 		bottomControls.getChildren().addAll(turnText, ships);
 		// HBox of ships, only first ship set to visible
@@ -881,14 +907,14 @@ public class BattleshipGameView implements Observer {
 	 * @author Gabriel Lopez
 	 * @return HBox of Ship Images
 	 */
-	private HBox makeShips() {
+	private StackPane makeShips() {
 		// set values to be used later by other methods
 		rotationAmounts.put(OrientationEnum.NORTH, 180);
 		rotationAmounts.put(OrientationEnum.EAST, 270);
 		rotationAmounts.put(OrientationEnum.SOUTH, 0);
 		rotationAmounts.put(OrientationEnum.WEST, 90);
 		
-		HBox ships = new HBox();
+		StackPane ships = new StackPane();
 		
 		String[] links = new String[5];
 		links[0] = "file:src/view/ShipCarrierHull.png";
@@ -905,9 +931,8 @@ public class BattleshipGameView implements Observer {
 		// 260px wide to match board width, 130px because 118 is height of Carrier
 		ships.setPrefSize(260, 130);
 		// space each ship evenly from one another
-		ships.setSpacing(26);
 		ships.setPadding(new Insets(6, 26, 6, 26));
-		// save shipBox to be eaisly manipulated by other methods later
+		// save shipBox to be easily manipulated by other methods later
 		this.shipBox = ships;
 		
 		// starting ship placement settings
@@ -1239,9 +1264,12 @@ public class BattleshipGameView implements Observer {
 			placementPhase = false;
 			
 			// fill shipBox which held ships with two new buttons
-			shipBox.setSpacing(25);
-			shipBox.setPadding(new Insets(10, 0, 0, 10));
-			shipBox.getChildren().addAll(makeResetPlacementButton(), makeConfirmPlacementButton());
+			HBox buttons = new HBox();
+			buttons.setSpacing(10);
+			buttons.setAlignment(Pos.CENTER);
+			buttons.getChildren().add(makeResetPlacementButton());
+			buttons.getChildren().add(makeConfirmPlacementButton());
+			shipBox.getChildren().add(buttons);
 		} else {  // update curPlace to the next ShipEnum being placed
 			curPlace = shipArr[curPlaceIndex];
 		}
@@ -1271,11 +1299,20 @@ public class BattleshipGameView implements Observer {
 			boardGc.clearRect(0, 0, drawingBoard.getWidth(),
 					drawingBoard.getHeight());
 			
-			gameMenu.getBorderPane().setBottom(makeShips());
+			StackPane bottomControls = new StackPane();
+			StackPane ships = makeShips();
+			ships.setAlignment(Pos.BOTTOM_LEFT);
+			bottomControls.getChildren().addAll(turnText, ships);
+			// HBox of ships, only first ship set to visible
+			gameMenu.getBorderPane().setBottom(bottomControls);
 			
-			userPlayer = host ? 1 : 2;
-			controller.resetGame(!multiplayer, userPlayer);
-			 
+			if (multiplayer) {
+				userPlayer = host ? 1 : 2;
+				controller.resetGame(!multiplayer, userPlayer);
+			} else {
+				userPlayer = 1;
+				controller.resetGame(!multiplayer);
+			}
 			curOrigin = null;
 			curEnd = null;
 			placementPhase = true;
@@ -1307,9 +1344,10 @@ public class BattleshipGameView implements Observer {
 		confirmButton.setOnAction((event) -> {
 			// ready Player's fleet in model
 		    controller.setPlayerReady(userPlayer);
-		    if (multiplayer)
+		    if (multiplayer) {
 		    	socket.sendMessage(MessageType.READY);
-		    else
+		    	updateTurnIndicator();
+			} else
 		    	controller.botPlaceShips();
 			// clear buttons from shipBox
 			shipBox.getChildren().clear();
