@@ -6,6 +6,8 @@ import network.Message.MessageType;
 
 import java.io.IOException;
 
+import controller.BattleshipBot;
+import controller.BattleshipBot.DifficultyEnum;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
@@ -146,13 +148,18 @@ public class BattleshipView extends Application {
 		
 		@SuppressWarnings("rawtypes")
 		ChoiceBox difficultyChoiceBox = new ChoiceBox();
-		difficultyChoiceBox.getItems().addAll("Easy", "Normal");
+		difficultyChoiceBox.getItems().addAll("Easy", "Normal", "Hard");
 		
 		Button startButton = new Button("Play");
 		startButton.setOnAction((event) -> {
 			// Allow the user to continue after a difficulty is selected
 			if (difficultyChoiceBox.getValue() != null) {
-				gameView.startSingleplayer();
+				if (difficultyChoiceBox.getValue().equals("Easy"))
+					gameView.startSingleplayer(DifficultyEnum.EASY);
+				else if (difficultyChoiceBox.getValue().equals("Normal"))
+					gameView.startSingleplayer(DifficultyEnum.NORMAL);
+				else
+					gameView.startSingleplayer(DifficultyEnum.HARD);
 			}
 		});
 		Button backButton = new Button("Back");

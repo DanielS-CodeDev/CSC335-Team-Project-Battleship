@@ -1,10 +1,12 @@
 package controller;
 
 import model.BattleshipModel;
+import model.BattleshipModel.ShotResult;
 
 import java.util.Observer;
 import java.util.Random;
 
+import controller.BattleshipBot.DifficultyEnum;
 import model.BattleshipBoard;
 import model.OrientationEnum;
 import model.ShipEnum;
@@ -67,7 +69,7 @@ public class BattleshipController {
      * @param difficulty the level of difficulty the bot will be
      * @throws IllegalArgumentException if model is null
      */
-    public BattleshipController(BattleshipModel model, BattleshipBot.DifficultyEnum difficulty) {
+    public BattleshipController(BattleshipModel model, DifficultyEnum difficulty) {
     	this(model);
     	this.bot = new BattleshipBot(this, difficulty);
     }
@@ -151,7 +153,9 @@ public class BattleshipController {
      * @return outcome of the shot
      */
     public BattleshipModel.ShotResult botMakeShot() {
-    	return bot.botMakeShot();
+    	ShotResult result = bot.botMakeShot();
+    	model.notifyBotChanged();
+    	return result;
     }
 
     /**

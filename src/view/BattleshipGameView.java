@@ -3,6 +3,7 @@ package view;
 import java.io.IOException;
 import java.util.HashMap;
 
+import controller.BattleshipBot;
 import controller.BattleshipController;
 import java.util.Observable;
 import java.util.Observer;
@@ -33,6 +34,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
+import model.BattleshipModel;
 import model.BattleshipModel.ShotResult;
 import model.OrientationEnum;
 import model.ShipEnum;
@@ -149,6 +151,10 @@ public class BattleshipGameView implements Observer {
 	public void update(Observable o, Object arg) {
 		// Filter out all updates that aren't indicating one of the two players
 		if (!(arg instanceof Integer)) {
+			if (controller.getCurrentPlayer() == userPlayer)
+				turnText.setText(TURN_STRINGS[0]);
+			else
+				turnText.setText(TURN_STRINGS[1]);
 			return;
 		}
 		
@@ -218,20 +224,27 @@ public class BattleshipGameView implements Observer {
 	}
 	
 	/**
-	 * // FIXME THIS METHOD IS CURRENTLY BROKEN WILL NOT WORK
+	 * // FIXME STILL NOT FULLY WORKING
 	 * 
 	 * Starts a singleplayer game.
 	 * 
 	 * @author Kevin Arguelles
 	 * 
 	 */
-	public void startSingleplayer() {
+	public void startSingleplayer(BattleshipBot.DifficultyEnum difficulty) {
 		boolean singleplayer = true;
-		controller = new BattleshipController(singleplayer);
+		multiplayer = !singleplayer;
+		userPlayer = 1;
+		
+		BattleshipModel model = new BattleshipModel(true);
+		controller = new BattleshipController(model, difficulty);
 		controller.addObserver(this);
 		
-		multiplayer = !singleplayer;
-
+		// Game UI setup
+		curOrigin = null;
+		curEnd = null;
+		setupGameMenu();
+			    
 		gameMenu.switchTo();
 	}
 	
@@ -321,9 +334,7 @@ public class BattleshipGameView implements Observer {
 					drawHitMarker(hitMapCanvases[coords[0]][coords[1]], true);
 					controller.advanceTurn();
 					// Notify player they sunk a ship
-					Alert shipSunkAlert = new Alert(AlertType.INFORMATION, "You "
-							+ "sunk an enemy ship!");
-					shipSunkAlert.show();
+					enemySinkAlert();
 					break;
 				case MessageType.DONE: // Player win
 					coords = message.getCoordinate();
@@ -383,8 +394,37 @@ public class BattleshipGameView implements Observer {
 		// Return early if game is not ready or player is not current user / bot
 		if (placementPhase || controller.getCurrentPlayer() != userPlayer)
 			return;
-		// Return early if the shot was already taken at this spot
-		socket.sendMessage(MessageType.FIRE, col, row);
+		// Attempt multiplayer shot
+		if (multiplayer)
+			socket.sendMessage(MessageType.FIRE, col, row);
+		// Singleplayer valid shot
+		else {
+			controller.makeShot(userPlayer, col, row);
+			switch(controller.getLastShotResult()) {
+			case ShotResult.HIT:
+				break;
+			case ShotResult.MISS:
+				break;
+			case ShotResult.SUNK:
+				enemySinkAlert();
+				break;
+			case ShotResult.WIN:
+				gameOverAlert("You won!");
+				break;
+			}
+			controller.botMakeShot();
+			switch(controller.getLastShotResult()) {
+			case ShotResult.HIT:
+				break;
+			case ShotResult.MISS:
+				break;
+			case ShotResult.SUNK:
+				break;
+			case ShotResult.WIN:
+				gameOverAlert("You lost!");
+				break;
+			}
+		}
 	}
 	
 	/**
@@ -410,10 +450,12 @@ public class BattleshipGameView implements Observer {
 			break;
 		case ShotResult.SUNK:
 			socket.sendMessage(MessageType.SUNK, coords[0], coords[1]);
+			enemySinkAlert();
 			break;
 		case ShotResult.WIN: // Player loss
 			socket.sendMessage(MessageType.DONE, coords[0], coords[1]);
 			gameOverAlert("You lost!");
+			break;
 		}
 	}
 	
@@ -436,6 +478,17 @@ public class BattleshipGameView implements Observer {
 	}
 	
 	/**
+	 * Alerts the player when they sink an enemy ship. Should not be used on
+	 * the last ship, and should instead indicate with a gameOverAlert().
+	 * 
+	 * @author Kevin Arguelles
+	 */
+	private void enemySinkAlert() {
+		Alert shipSunkAlert = new Alert(AlertType.INFORMATION, "You "
+				+ "sunk an enemy ship!");
+		shipSunkAlert.show();
+	}
+	/**
 	 * Alerts the player with a game over message and asks them if they want to
 	 * rematch or quit the game.
 	 * 
@@ -443,13 +496,28 @@ public class BattleshipGameView implements Observer {
 	 * @param message a message string displayed by the alert.
 	 */
 	private void gameOverAlert(String message) {
-		onExitPopup = true;
 		ButtonType rematch = new ButtonType("Rematch", ButtonData.OK_DONE);
 		ButtonType quit = new ButtonType("Quit", ButtonData.CANCEL_CLOSE);
-		Alert lostAlert = new Alert(AlertType.INFORMATION, message,
+		Alert overAlert = new Alert(AlertType.INFORMATION, message,
 				rematch, quit);
+		// Singleplayer handler
+		if (!multiplayer) {
+			Platform.runLater(() -> {
+				Optional<ButtonType> result = overAlert.showAndWait();
+				if (result.isPresent() && result.get() == rematch) {
+					// REMATCH LOGIC
+				} else { // QUIT
+					if (onExit != null) {
+						onExit.run();
+					}
+				}
+			});
+			return;
+		}
+		// Multiplayer handler
+		onExitPopup = true;
 		Platform.runLater(() -> {
-			Optional<ButtonType> result = lostAlert.showAndWait();
+			Optional<ButtonType> result = overAlert.showAndWait();
 			if (result.isPresent() && result.get() == rematch) {
 				onExitPopup = false;
 				userWantsRematch = true;
@@ -498,7 +566,6 @@ public class BattleshipGameView implements Observer {
 	 * 
 	 * @author Gabriel Lopez
 	 */
-	@SuppressWarnings("unused")
 	private void setStage() {
 		// BorderPane will be which holds the GridPane and other components
 		BorderPane mainPane = gameMenu.getBorderPane();
@@ -516,18 +583,19 @@ public class BattleshipGameView implements Observer {
 		board.getChildren().get(1).toFront(); // Move cell canvases on top
 		mainPane.setCenter(board);
 		
-		VBox bottomControls = new VBox();
-		bottomControls.setAlignment(Pos.CENTER);
+		StackPane bottomControls = new StackPane();
 		
 		turnText = new Label();
-		turnText.setAlignment(Pos.CENTER);
+		turnText.setAlignment(Pos.BOTTOM_CENTER);
 		turnText.setVisible(false);
 		mainPane.setBottom(bottomControls);
 		
 		int strIndex = controller.getCurrentPlayer() == userPlayer ? 0 : 1;
 		turnText.setText(TURN_STRINGS[strIndex]);
 		
-		bottomControls.getChildren().add(makeShips());
+		HBox ships = makeShips();
+		ships.setAlignment(Pos.BOTTOM_LEFT);
+		bottomControls.getChildren().addAll(turnText, ships);
 		// HBox of ships, only first ship set to visible
 		mainPane.setBottom(bottomControls);
 		
@@ -1212,6 +1280,7 @@ public class BattleshipGameView implements Observer {
 			curEnd = null;
 			placementPhase = true;
 		});
+		resetButton.setAlignment(Pos.CENTER);
 		return resetButton;
 	}
 	
@@ -1240,10 +1309,13 @@ public class BattleshipGameView implements Observer {
 		    controller.setPlayerReady(userPlayer);
 		    if (multiplayer)
 		    	socket.sendMessage(MessageType.READY);
+		    else
+		    	controller.botPlaceShips();
 			// clear buttons from shipBox
 			shipBox.getChildren().clear();
 			turnText.setVisible(true);
 		});
+		confirmButton.setAlignment(Pos.CENTER);
 		return confirmButton;
 	}
 	

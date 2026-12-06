@@ -315,7 +315,8 @@ public class BattleshipModel extends Observable{
 	    }
 	
 	    changed(player);
-	
+	    changed();
+	    
 	    return result;
 	}
    
@@ -553,7 +554,16 @@ public class BattleshipModel extends Observable{
         notifyObservers(player);
     }
     
-
+    /**
+     * Necessary for the bot to notify observers it made a shot.
+     * 
+     * @author Kevin Arguelles
+     */
+    public void notifyBotChanged() {
+    	setChanged();
+        notifyObservers(2);
+    }
+    
 	/**
 	 * Checks whether the entire ship fits on the board. 
 	 *
