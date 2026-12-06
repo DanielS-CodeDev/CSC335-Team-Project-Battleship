@@ -46,7 +46,7 @@ class BattleshipBotTest {
     	for(int i = 1; i <= 100; i++) {
     		rand.setSeed(i);
     		controller = new BattleshipController(new BattleshipModel(true), DifficultyEnum.EASY);
-    		bot = new BattleshipBot(controller, DifficultyEnum.EASY, rand);
+    		//bot = new BattleshipBot(controller, DifficultyEnum.EASY, rand);
     	
 	        placeFleet(1);
 	        assertTrue(controller.isFleetComplete(1));
@@ -67,8 +67,8 @@ class BattleshipBotTest {
     */
    @Test
    public void testShootingEasy() {
-	   controller = new BattleshipController(new BattleshipModel(true), DifficultyEnum.EASY);
-	   bot = new BattleshipBot(controller, DifficultyEnum.EASY, random);
+	   controller = new BattleshipController(new BattleshipModel(true), DifficultyEnum.EASY, random);
+	   //bot = new BattleshipBot(controller, DifficultyEnum.EASY, random);
 	   
 	   
        placeFleet(1);
@@ -81,6 +81,10 @@ class BattleshipBotTest {
     	   for(int j = 0; j < 10; j++) {
     		   controller.makeShot(1, i, j);
     		   controller.botMakeShot();
+    		   if(controller.isGameOver()) {
+    			   System.out.println("GAME OVER");
+    			   break;
+    		   }
     	   }
        }
        
