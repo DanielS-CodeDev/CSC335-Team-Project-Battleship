@@ -13,12 +13,15 @@ import java.util.Random;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Basic tests play an entire game from start to finish.
+ * @author Gabriel Lopez
+ */
+
 class BattleshipBotTest {
 
 	/** Controller used for testing. */
     private BattleshipController controller;
-    /** Bot used for testing. */
-    private BattleshipBot bot;
     /** Used for reproducibility in Bot actions. */
     private Random random = new Random(335);
     
@@ -46,7 +49,6 @@ class BattleshipBotTest {
     	for(int i = 1; i <= 100; i++) {
     		rand.setSeed(i);
     		controller = new BattleshipController(new BattleshipModel(true), DifficultyEnum.EASY);
-    		//bot = new BattleshipBot(controller, DifficultyEnum.EASY, rand);
     	
 	        placeFleet(1);
 	        assertTrue(controller.isFleetComplete(1));
@@ -67,23 +69,88 @@ class BattleshipBotTest {
     */
    @Test
    public void testShootingEasy() {
-	   controller = new BattleshipController(new BattleshipModel(true), DifficultyEnum.EASY, random);
-	   //bot = new BattleshipBot(controller, DifficultyEnum.EASY, random);
+	   controller = new BattleshipController(new BattleshipModel(true), DifficultyEnum.EASY, random);	   
 	   
-	   
-       placeFleet(1);
+	   placeFleet(1);
+       assertTrue(controller.isFleetComplete(1));
        controller.setPlayerReady(1);
-       placeFleet(2);
 
        controller.botPlaceShips();
+
+       assertTrue(controller.isPlayerReady(2));
+       assertTrue(controller.isFleetComplete(2));
+       assertTrue(controller.didGameStart());
+       
+       assertTrue(controller.didGameStart());
 
        for (int i = 0; i < 10; i++) {
     	   for(int j = 0; j < 10; j++) {
     		   controller.makeShot(1, i, j);
     		   controller.botMakeShot();
     		   if(controller.isGameOver()) {
-    			   System.out.println("GAME OVER");
-    			   break;
+    			   return;
+    		   }
+    	   }
+       }
+       
+   }
+   
+   /**
+    * Tests shooting and retrieving game information.
+    */
+   @Test
+   public void testShootingNormal() {
+	   controller = new BattleshipController(new BattleshipModel(true), DifficultyEnum.NORMAL, random);	   
+	   
+	   placeFleet(1);
+       assertTrue(controller.isFleetComplete(1));
+       controller.setPlayerReady(1);
+
+       controller.botPlaceShips();
+
+       assertTrue(controller.isPlayerReady(2));
+       assertTrue(controller.isFleetComplete(2));
+       assertTrue(controller.didGameStart());
+       
+       assertTrue(controller.didGameStart());
+
+       for (int i = 0; i < 10; i++) {
+    	   for(int j = 0; j < 10; j++) {
+    		   controller.makeShot(1, i, j);
+    		   controller.botMakeShot();
+    		   if(controller.isGameOver()) {
+    			   return;
+    		   }
+    	   }
+       }
+       
+   }
+   
+   /**
+    * Tests shooting and retrieving game information.
+    */
+   @Test
+   public void testShootingHard() {
+	   controller = new BattleshipController(new BattleshipModel(true), DifficultyEnum.HARD, random);	   
+	   
+	   placeFleet(1);
+       assertTrue(controller.isFleetComplete(1));
+       controller.setPlayerReady(1);
+
+       controller.botPlaceShips();
+
+       assertTrue(controller.isPlayerReady(2));
+       assertTrue(controller.isFleetComplete(2));
+       assertTrue(controller.didGameStart());
+       
+       assertTrue(controller.didGameStart());
+
+       for (int i = 0; i < 10; i++) {
+    	   for(int j = 0; j < 10; j++) {
+    		   controller.makeShot(1, i, j);
+    		   controller.botMakeShot();
+    		   if(controller.isGameOver()) {
+    			   return;
     		   }
     	   }
        }

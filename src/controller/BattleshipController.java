@@ -25,6 +25,8 @@ public class BattleshipController {
     
     /** The bot opponent for single player games */
     private BattleshipBot bot = null;
+    /** The difficulty for the bot opponent in single player games */
+    private DifficultyEnum difficulty = null;
 
     /**
      * Creates a controller with a new game starting as a singleplayer or 
@@ -72,6 +74,7 @@ public class BattleshipController {
     public BattleshipController(BattleshipModel model, DifficultyEnum difficulty) {
     	this(model);
     	this.bot = new BattleshipBot(this, difficulty);
+    	this.difficulty = difficulty;
     }
     
     /**
@@ -88,6 +91,7 @@ public class BattleshipController {
     public BattleshipController(BattleshipModel model, BattleshipBot.DifficultyEnum difficulty, Random rand) {
     	this(model);
     	this.bot = new BattleshipBot(this, difficulty, rand);
+    	this.difficulty = difficulty;
     }
     
     /**
@@ -295,9 +299,14 @@ public class BattleshipController {
      * Only call after both clients agree to a rematch.
      * 
      * @author Kevin Arguelles
+     * @author Gabriel
      * @param true if singleplayer false if multiplayer
      */
     public void resetGame(boolean singleplayer, int player) {
         model.resetGame(singleplayer, player);
+        // create new bot to play against for singleplayer
+        if(singleplayer) {
+        	this.bot = new BattleshipBot(this, difficulty);
+        }
     }
 }

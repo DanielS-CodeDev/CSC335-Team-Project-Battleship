@@ -50,7 +50,7 @@ public class BattleshipBot {
 	private ArrayList<int[]> sunkCoords = new ArrayList<>();
 	// size of rows and cols of board
 	private static int BOARDSIZE = 10;
-	// player number for bot - bot is always Player 2
+	// player number for bot: bot is always Player 2
 	private static int BOTNUM = 2;
 	
 	// the coordinate of the first hit on a new found ship
@@ -70,7 +70,7 @@ public class BattleshipBot {
 	 * @param controller instance of BattleshipController which BattleshipBot will
 	 * manipulate
 	 * @param difficulty EASY, NORMAL, or HARD difficulty setting affects which
-	 * squares the bot attacks
+	 * squares the bot attacks in its probing phase
 	 */
 	protected BattleshipBot(BattleshipController controller, DifficultyEnum difficulty) {
 		this.controller = controller;
@@ -90,14 +90,13 @@ public class BattleshipBot {
 	 * @param controller instance of BattleshipController which BattleshipBot will
 	 * manipulate
 	 * @param difficulty EASY, NORMAL, or HARD difficulty setting affects which
-	 * squares the bot attacks
+	 * squares the bot attacks in its probing phase
 	 * @param rand an instance of Random used for unit testing
 	 */
 	public BattleshipBot(BattleshipController controller, DifficultyEnum difficulty, Random rand) {
 		this(controller, difficulty);
 		this.random = rand;
 	}
-	
 	
 	/**
 	 * This method places all the bot's ships on its board using
@@ -113,18 +112,20 @@ public class BattleshipBot {
 		ShipEnum ship;
 		OrientationEnum orientation;
 		
+		// place all 5 ships
 		while(shipsPlaced < shipArr.length) {
 			coord = chooseRandomSquare();
+			// get ship in shipArr to place
 			ship = shipArr[shipsPlaced];
 			orientation = chooseRandomDirection();
 			
+			// check if a valid placement, if so place
 			if(controller.placeShip(BOTNUM, ship, coord, orientation) == true) {
 				shipsPlaced++;
 			}
 		}
-		
+		// ready player after placing all ships
 		controller.setPlayerReady(BOTNUM);
-		
 	}
 	
 	/**
@@ -156,7 +157,7 @@ public class BattleshipBot {
 	 * Both types of shots update prevGuess. For both, if
 	 * a HIT is recorded prevHit is updated. For both, if a SUNK is
 	 * recorded, the coordinates of the sunk ship are added to sunkCoords,
-	 * minProbe is updated, and curOrigin is updated.
+	 * minProbe is updated, and curOrigin and prevHit are updated.
 	 * 
 	 * @return the ShotResult of the last shot made- MISS, HIT, SUNK, WIN
 	 */
@@ -169,42 +170,12 @@ public class BattleshipBot {
 			calculateProbes(difficulty);
 			// make random shot, update prevGuess
 			result = randomProbe();
-			System.out.println("Just called randomProbe()");
-			// updates curOrigin if HIT
+			// updates curOrigin if HIT, also sets curDirection to null
 			calculateCurOrigin();
 		} else {
-			// if curOrigin was just hit, set curDirection to null so followUpShot calculates new curDirection
-			if(curOrigin[0] == prevHit[0] && curOrigin[1] == prevHit[1]) {
-				curDirection = null;
-			} 
 			// uses curDirection and prevHit to make next shot on damaged ship
 			result = followUpShot();
-			System.out.println("Just called followUpShot()");
 		}
-		
-		//System.out.println(controller.getBoard(BOTNUM).strHitMap());
-		if(curOrigin == null) {
-			System.out.println("curOrigin is null");
-		} else {
-			System.out.println("curOrigin is " + String.valueOf(curOrigin[0]) + ", " + String.valueOf(curOrigin[1]));
-		}
-		if(prevGuess == null) {
-			System.out.println("prevGuess is null");
-		} else {
-			System.out.println("prevGuess is " + String.valueOf(prevGuess[0]) + ", " + String.valueOf(prevGuess[1]));
-		}
-		if(prevHit == null) {
-			System.out.println("prevHit is null");
-		} else {
-			System.out.println("prevHit is " + String.valueOf(prevHit[0]) + ", " + String.valueOf(prevHit[1]));
-		}
-		if(curDirection == null) {
-			System.out.println("curDirection is null");
-		} else {
-			System.out.println("curDirection is " + curDirection.name());
-		}
-		System.out.println("Shot Result is " + result.name());
-		System.out.println();
 		
 		// update prevHit if needed
 		if(result == ShotResult.HIT || result == ShotResult.SUNK) {
@@ -214,16 +185,14 @@ public class BattleshipBot {
 		if(result == ShotResult.SUNK) {
 			// update remainingShipLengths, add the coords of sunk ship to sunkCoords
 			addSunkCoords();
-			System.out.println("These coordinates were just added to sunkCoords");
-			for(int[] coord : sunkCoords) {
-				System.out.println("(" + String.valueOf(coord[0]) + ", " + String.valueOf(coord[1]) + ")");
-			}
 			// update minProbe
 			calculateMinProbe();
 			// update curOrigin if another ship is currently damaged, null if no damaged ships
+			// set prevHit to curOrigin for followUp logic, also sets curDirection to null
 			calculateCurOrigin();
 		}
 		
+		// return shot result
 		return result;
 	}
 	
@@ -237,7 +206,6 @@ public class BattleshipBot {
 		int shotIndex = random.nextInt(validProbes.size());
 		int[] shotCoords = validProbes.get(shotIndex);
 		prevGuess = shotCoords;
-		// CHECK X AND Y COORDS
 		return controller.makeShot(BOTNUM, shotCoords[0], shotCoords[1]);
 	}
 	
@@ -254,11 +222,11 @@ public class BattleshipBot {
 		if(level == DifficultyEnum.EASY) {
 			calculateProbesEasy();
 		}
-		if(level == DifficultyEnum.NORMAL) {
+		else if(level == DifficultyEnum.NORMAL) {
 			calculateProbesNormal();
 		}
 		
-		if(level == DifficultyEnum.HARD) {
+		else if(level == DifficultyEnum.HARD) {
 			calculateProbesHard();
 		}
 	}
@@ -286,48 +254,20 @@ public class BattleshipBot {
 	 * Updates validProbes for NORMAL BattleshipBot.
 	 * 
 	 * All squares which have not been guessed yet, are capable of holding
-	 * a ship, and are a multiple of minProbe (aka follows Mark Rober checkerboard
-	 * pattern) are added to the validProbes list.
+	 * a ship, and follow Mark Rober's checkerboard pattern are added to the 
+	 * validProbes list.
 	 */
 	private void calculateProbesNormal() {
 		validProbes = new ArrayList<int[]>();
 		for(int[] coord : getCheckerboard()) {
 			int x = coord[0];
 			int y = coord[1];
+			// checks is inbounds, unguessed, and has enough surrounding space to hold a ship
 			if(squareIsUnguessed(x, y) && probeIsPossible(x, y)) {
 				int[] toAdd = {x, y};
-				
-				//System.out.println("index value: " + String.valueOf(index));
-				//System.out.println("minProbe value: " + String.valueOf(minProbe));
-				//System.out.println("index % minProbe = " + String.valueOf(index%minProbe));
-				System.out.println("adding: " + String.valueOf(x) + ", " + String.valueOf(y));
-				
 				validProbes.add(toAdd);
 			}
 		}
-		
-		/*
-		int index = 0;
-		for(int i = 0; i < BOARDSIZE; i++) {
-			for(int j = 0; j < BOARDSIZE; j++) {
-				// check only for multiples of minProbe
-				if(index % minProbe == 0) {
-					// check is in bounds, unguessed, and could hold a ship in it
-					if(squareIsUnguessed(i, j) && probeIsPossible(i, j)) {
-						int[] toAdd = {i, j};
-						
-						//System.out.println("index value: " + String.valueOf(index));
-						//System.out.println("minProbe value: " + String.valueOf(minProbe));
-						//System.out.println("index % minProbe = " + String.valueOf(index%minProbe));
-						System.out.println("adding: " + String.valueOf(i) + ", " + String.valueOf(j));
-						
-						validProbes.add(toAdd);
-					}	
-				}
-				index++;
-			}
-		}
-		*/
 	}
 	
 	/**
@@ -341,8 +281,7 @@ public class BattleshipBot {
 		for(int i = 0; i < BOARDSIZE; i++) {
 			for(int j = 0; j < BOARDSIZE; j++) {
 				// check square has ship in it and is unguessed
-				// check that x and y coords work here!
-				//UPDATE changing i and j order
+				// shipGrid and trackingBoard use opposite i and j order
 				if(controller.getBoard(1).getShipGrid().get(j).get(i) != null &&
 						controller.getTrackingBoard(BOTNUM)[j][i] == '-') {
 					int[] toAdd = {i, j};
@@ -365,25 +304,30 @@ public class BattleshipBot {
 	 * @return true if square could contain a ship, false otherwise
 	 */
 	private boolean probeIsPossible(int x, int y) {
+		// distance already includes point at (x, y)
 		int horizontalDistance = 1;
 		int verticalDistance = 1;
 		int i;
 				
 		//vertical check
+		
 		int newX = x;
 		int newY = y-1;
+		// check north
 		for(i = 1; i < minProbe; i++) {
 			// this function checks for inbounds unguessed squares
 			if(!squareIsUnguessed(newX, newY)) {
 				break;
 			}
 			verticalDistance++;
+			// if enough squares exist in at least one direction, return true
 			if(verticalDistance == minProbe) {
 				return true;
 			}
 			newY--;
 		}
 		newY = y+1;
+		// check south
 		for(i = 1; i < minProbe; i++) {
 			if(!squareIsUnguessed(newX, newY)) {
 				break;
@@ -396,8 +340,10 @@ public class BattleshipBot {
 		}
 		
 		// horizontal check
+		
 		newX = x-1;
 		newY = y;
+		// check west
 		for(i = 1; i < minProbe; i++) {
 			if(!squareIsUnguessed(newX, newY)) {
 				break;
@@ -409,6 +355,7 @@ public class BattleshipBot {
 			newX--;
 		}
 		newX = x+1;
+		// check east
 		for(i = 1; i < minProbe; i++) {
 			if(!squareIsUnguessed(newX, newY)) {
 				break;
@@ -419,6 +366,8 @@ public class BattleshipBot {
 			}
 			newX++;
 		}
+		
+		// neither direction has enough space around it for probe
 		return false;
 	}
 	
@@ -439,17 +388,19 @@ public class BattleshipBot {
 			ArrayList<OrientationEnum> possibleDirections = getPossibleDirections(curOrigin[0], curOrigin[1]);
 			curDirection = possibleDirections.get(random.nextInt(possibleDirections.size()));
 		}
+		
 		// make shot in curDirection or opposite of curDirection in line with prevHit
 		int [] coords = getNextShot(prevHit, curDirection);
+		
 		// if following curDirection lead to dead end, go back to curOrigin with new direction
 		if(coords == null) {
 			ArrayList<OrientationEnum> possibleDirections = getPossibleDirections(curOrigin[0], curOrigin[1]);
 			curDirection = possibleDirections.get(random.nextInt(possibleDirections.size()));
 			coords = getNextShot(curOrigin, curDirection);
 		}
+		
 		// update prevGuess
 		prevGuess = coords;
-		// CHECK X AND Y AXIS
 		return controller.makeShot(BOTNUM, coords[0], coords[1]);
 	}
 	
@@ -462,7 +413,8 @@ public class BattleshipBot {
 	 * @param x x coord of square which was previously hit
 	 * @param y y coord of square which was previously hit
 	 * @return ArrayList of OrientationEnums describing which directions to perform followUpAttacks
-	 * in. NORTH means upward, SOUTH means downward, EAST means right, WEST means left
+	 * in. NORTH means upward, SOUTH means downward, EAST means right, WEST means left. Should never
+	 * be empty if logic calling this function works.
 	 */
 	private ArrayList<OrientationEnum> getPossibleDirections(int x, int y) {
 		ArrayList<OrientationEnum> result = new ArrayList<OrientationEnum>();
@@ -670,7 +622,7 @@ public class BattleshipBot {
 			}
 		}
 		
-		// out of bounds was reached in one of the loops, return null
+		// out of bounds was reached in both directions in one of the loops, return null
 		return null;
 	}
 	
@@ -688,7 +640,7 @@ public class BattleshipBot {
 		ArrayList<ArrayList<BattleshipShip>> grid = controller.getBoard(1).getShipGrid();
 		
 		// get the name and length of ship that was sunk last shot
-		// UPDATE changing order of grid coords
+		// ship grid uses flipped x and y order of coords
 		String sunkShip = grid.get(prevGuess[1]).get(prevGuess[0]).getShipName();
 		int sunkShipLen = grid.get(prevGuess[1]).get(prevGuess[0]).getShipLen();
 		
@@ -705,7 +657,7 @@ public class BattleshipBot {
 			for(int j = 0; j < BOARDSIZE; j++) {
 				int[] coords = {i, j};
 				// if coord belongs to sunk ship, add it to sunkCoords
-				// TESTING UPDATE TO i and j order
+				// grid uses flipped i and j coords
 				if(grid.get(j).get(i) != null && grid.get(j).get(i).getShipName().equals(sunkShip)) {
 					sunkCoords.add(coords);
 				}
@@ -719,32 +671,42 @@ public class BattleshipBot {
 	 * which belongs to a ship which has not been sunk yet.
 	 * 
 	 * Returns null if no damaged unsunk ships exist. Uses sunkCoords to check
-	 * if the ship is sunk yet or not.
+	 * if the ship is sunk yet or not. Note a HARD bot will always set curOrigin
+	 * to null because it the HARD bot only probes, does not use curOrigin.
 	 */
 	private void calculateCurOrigin() {
+		// curOrigin will be new, so new direction around it will be calculated later
+		curDirection = null;
+		
+		// make curOrigin null so HARD bot always probes
 		if(difficulty == DifficultyEnum.HARD) {
 			curOrigin = null;
 			return;
 		}
 		
+		// loop through every square bot has shot at
 		char[][] trackingBoard = controller.getTrackingBoard(BOTNUM);
 		for(int i = 0; i < BOARDSIZE; i++) {
 			for(int j = 0; j < BOARDSIZE; j++) {
 				int[] coords = {i, j};
 				
 				// check if square has been hit but not sunk
-				// UPDATED i and j
+				// tracking board uses flipped i and j
 				if(trackingBoard[j][i] == 'X') {
-					//UPDATED contains compares by reference, use equals instead
+					// check if this coordinate currently belongs to a sunk ship
 					boolean isASunkCoord = false;
 					for(int[] sunkCoord : sunkCoords) {
+						// use .equals() to check array values
 						if(Arrays.equals(sunkCoord, coords)) {
 							isASunkCoord = true;
+							break;
 						}
 					}
 					// only make this curOrigin if it does not belong to a sunk ship
 					if(isASunkCoord == false) {
 						curOrigin = coords;
+						// set prevHit to curOrigin for followUpShot() logic
+						prevHit = curOrigin;
 						return;
 					}
 				}
@@ -752,6 +714,8 @@ public class BattleshipBot {
 		}
 		// no damaged unsunk ship coords exist, enter probing stage
 		curOrigin = null;
+		// reset prevHit to null
+		prevHit = null;
 	}
 	
 	/**
@@ -772,8 +736,9 @@ public class BattleshipBot {
 	 * @return true if square is unguessed, false otherwise
 	 */
 	private boolean squareIsUnguessed(int x, int y) {
+		// check x and y are in bounds of board
 		if(x >= 0 && x < BOARDSIZE && y >= 0 && y < BOARDSIZE) {
-			// UPDATED x and y
+			// tracking board uses flipped x and y coords
 			if(controller.getTrackingBoard(BOTNUM)[y][x] == '-') {
 				return true;
 			}
@@ -790,8 +755,9 @@ public class BattleshipBot {
 	 * @return true if square marked as missed, false otherwise
 	 */
 	private boolean squareIsMissed(int x, int y) {
+		// check x and y are in bounds of board
 		if(x >= 0 && x < BOARDSIZE && y >= 0 && y < BOARDSIZE) {
-			// UPDATED x and y
+			// tracking board uses flipped x and y coords
 			if(controller.getTrackingBoard(BOTNUM)[y][x] == 'O') {
 				return true;
 			}
@@ -799,15 +765,35 @@ public class BattleshipBot {
 		return false;
 	}
 	
+	/**
+	 * This method calculates an ArrayList of coordinates which belong in the
+	 * Mark Rober checkerboard pattern.
+	 * 
+	 * Does not check for guess state of square, only returns the full pattern of
+	 * coordinates as if the board were empty. This method uses minProbe to know
+	 * how far apart each diagonal line in the checkerboard pattern is from one
+	 * another. This method calls on getDiagonalLine() to calculate the top left
+	 * to bottom right diagonal lines that make the checkerboard pattern.
+	 * @return ArrayList of int[] coords which contain every coordinate on the
+	 * board which belongs in the Mark Rober checkerboard pattern based on the
+	 * current size of minProbe
+	 */
 	private ArrayList<int[]> getCheckerboard() {
 		ArrayList<int[]> result = new ArrayList<>();
+		
+		// start with diagonal line starting top left corner at (0, 0)
 		int[] curPoint = {0, 0};
+		
+		// add diagonal line coordinates for every line including and right of (0, 0)
 		while(curPoint[0] < BOARDSIZE) {
 			result.addAll(getDiagonalLine(curPoint[0], curPoint[1]));
 			curPoint[0] += minProbe;
 		}
+		// reset curPoint to next square in checkerboard pattern below (0, 0)
 		curPoint[0] = 0;
 		curPoint[1] = minProbe;
+		
+		// add diagonal line coordinates for every line below (0, 0)
 		while(curPoint[1] < BOARDSIZE) {
 			result.addAll(getDiagonalLine(curPoint[0], curPoint[1]));
 			curPoint[1] += minProbe;
@@ -815,11 +801,26 @@ public class BattleshipBot {
 		return result;
 	}
 	
+	/**
+	 * This method calculates the int[] coords in one top left to bottom right
+	 * line on the board starting from the most top left point at (x, y)
+	 * 
+	 * This method is called by getCheckerboard() in order to calculate each
+	 * individual line in the full checkerboard pattern. This method does not
+	 * check for guess state and just assumes every square is unguessed.
+	 * @param x starting top left square of line x coord
+	 * @param y starting top left square of line y coord
+	 * @return ArrayList of int[] coords which contain every coordinate in
+	 * the diagonal line
+	 */
 	private ArrayList<int[]> getDiagonalLine(int x, int y) {
 		ArrayList<int[]> result = new ArrayList<>();
+		
+		// loop until end of board
 		while(x < BOARDSIZE && y < BOARDSIZE) {
 			int[] toAdd = {x, y};
 			result.add(toAdd);
+			// move one square diagonally down to the right
 			x++;
 			y++;
 		}
