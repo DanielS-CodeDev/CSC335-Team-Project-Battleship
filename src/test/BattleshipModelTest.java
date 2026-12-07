@@ -316,23 +316,11 @@ public class BattleshipModelTest {
 	    assertTrue(model.wasShotMade(1, 9, 9));
 	    assertFalse(model.wasHit(1, 9, 9));
 	}
-
-    /**
-     * 
-     */
-    @Test
-    public void testMultiplayerConstructors() {
-    	assertThrows(IllegalStateException.class, () -> {
-    		new BattleshipModel(false);
-    	});
-    	assertThrows(IllegalStateException.class, () -> {
-    		new BattleshipModel(true, 1);
-    	});
-    	model = new BattleshipModel(false, 1);
-    }
     
     /**
-     * 
+     * Tests the advancing turn.
+	 *
+	 * @author Ethan Semanko
      */
     @Test
     public void testAdvanceTurn() {

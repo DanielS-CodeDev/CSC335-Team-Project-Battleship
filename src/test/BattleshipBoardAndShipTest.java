@@ -615,8 +615,4 @@ public class BattleshipBoardAndShipTest {
 														OrientationEnum.NORTH);
 		assertEquals("[CA]", testShip.getCellStr(origin));
 	}
-	
-	// Note I have not tested getCellStr from the ship class with the 
-	// strShipBoard method from the board class. I think it works but I have
-	// yet to test it out
 }
