@@ -33,6 +33,9 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
+import javafx.animation.PauseTransition;
+import javafx.scene.Scene;
+import javafx.scene.image.ImageView;
 import model.BattleshipModel.ShotResult;
 import model.OrientationEnum;
 import model.ShipEnum;
@@ -40,6 +43,7 @@ import network.Message;
 import network.Message.MessageType;
 import network.MessageSocket;
 import network.Server;
+
 
 /**
  * Represents the Battleship game when the user is playing in singleplayer or
@@ -1275,5 +1279,60 @@ public class BattleshipGameView implements Observer {
 		// start at 6 to give 5 px inset and account for 1px line. Make a smaller aesthetic circle
 		gc.fillOval(6, 6, 12, 12);
 		
+	}
+	/**
+	 * Displays an animation before performing an additional action.
+	 *
+	 * @author Ethan Semanko
+	 * @param fileName name of the animation file
+	 * @param seconds duration of the animation
+	 * @param onFinished action performed after the animation
+	 */
+	private void playAnimation(String fileName, double seconds,
+	                           Runnable onFinished) {
+
+	    Image gif = new Image("file:src/view/" + fileName);
+
+	    if (gif.isError()) {
+	        gif.getException().printStackTrace();
+
+	        if (onFinished != null) {
+	            onFinished.run();
+	        }
+
+	        return;
+	    }
+
+	    ImageView image = new ImageView(gif);
+
+	    image.setFitWidth(stage.getWidth());
+	    image.setFitHeight(stage.getHeight());
+	    image.setPreserveRatio(true);
+
+	    Stage popup = new Stage();
+	    popup.initOwner(stage);
+	    popup.initStyle(javafx.stage.StageStyle.UNDECORATED);
+
+	    StackPane root = new StackPane(image);
+
+	    popup.setScene(new Scene(root, stage.getWidth(),
+	            stage.getHeight()));
+
+	    popup.setX(stage.getX());
+	    popup.setY(stage.getY());
+	    popup.show();
+
+	    PauseTransition pause =
+	            new PauseTransition(Duration.seconds(seconds));
+
+	    pause.setOnFinished(event -> {
+	        popup.close();
+
+	        if (onFinished != null) {
+	            onFinished.run();
+	        }
+	    });
+
+	    pause.play();
 	}
 }

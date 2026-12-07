@@ -47,7 +47,7 @@ public class BattleshipView extends Application {
 	BattleshipGameView gameView;
 	
 	// The constant dimensions of the GUI
-	private static final int WINDOW_WIDTH = 650;
+	private static final int WINDOW_WIDTH = 350;
 	private static final int WINDOW_HEIGHT = 650;
 	
 	// Network fields
