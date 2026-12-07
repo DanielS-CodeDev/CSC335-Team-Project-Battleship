@@ -32,7 +32,7 @@ public class BattleshipBoard {
 	
 	/**
 	 * Hold's the player's rader: '-' means nothing sent, 'M' means miss and
-	 * 'H' means hit.  				(HAVE YET TO IMPLEMENT THE LOGIC FOR THIS) ---
+	 * 'H' means hit.
 	 */
 	private char[][] hitMap; 
 	

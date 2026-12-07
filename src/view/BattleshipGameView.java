@@ -232,7 +232,6 @@ public class BattleshipGameView implements Observer {
 			try {
 				socket.closeConnection();
 			} catch (IOException e) {
-				// TODO Mostly likely the socket is already closed, address this next time
 				e.printStackTrace();
 			}
 		});
