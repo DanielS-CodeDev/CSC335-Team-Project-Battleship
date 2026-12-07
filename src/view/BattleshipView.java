@@ -2,10 +2,10 @@ package view;
 
 import network.Client;
 import network.Server;
-import network.Message.MessageType;
 
 import java.io.IOException;
 
+import controller.BattleshipBot.DifficultyEnum;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
@@ -33,11 +33,14 @@ import javafx.stage.Stage;
  * @version 2.0
  * @author Kevin Arguelles
  * @author Gabriel Lopez
+ * @author Ethan Semanko
  */
 
 public class BattleshipView extends Application {
-	
+	// Primary stage of the entire application
 	private Stage stage;
+	
+	// Menus
 	private BattleshipMenu mainMenu;
 	private BattleshipMenu singleplayerMenu;
 	private BattleshipMenu multiplayerMenu;
@@ -55,11 +58,9 @@ public class BattleshipView extends Application {
 	private Client client;
 	
 	/**
-	 * This method is called once by Battleship.java to initialize the application
-	 * and create the stage for the user to see.
+	 * This method is called once by Battleship.java to initialize the 
+	 * application and create the stage for the user to see.
 	 * 
-	 * This method calls on startNewGame() to create a new controller and create
-	 * and set all the components to the stage.
 	 * @param stage is the command line arg from Battleship.java, not used
 	 * @author Gabriel Lopez
 	 * @author Kevin Arguelles
@@ -72,7 +73,7 @@ public class BattleshipView extends Application {
 		// The game window / view is treated as a menu for simplicity
 		gameView = new BattleshipGameView(stage, WINDOW_WIDTH, WINDOW_HEIGHT);
 		
-		// Menus
+		// Remaining menu setup
 		mainMenu = new BattleshipMenu(stage, "Battleship",
 				WINDOW_WIDTH, WINDOW_HEIGHT);
 		setupMainMenu();
@@ -97,7 +98,6 @@ public class BattleshipView extends Application {
 		
 		// Start at main menu
 		mainMenu.switchTo();
-		
 		stage.show();
 	}
 	
@@ -146,13 +146,18 @@ public class BattleshipView extends Application {
 		
 		@SuppressWarnings("rawtypes")
 		ChoiceBox difficultyChoiceBox = new ChoiceBox();
-		difficultyChoiceBox.getItems().addAll("Easy", "Normal");
+		difficultyChoiceBox.getItems().addAll("Easy", "Normal", "Hard");
 		
 		Button startButton = new Button("Play");
 		startButton.setOnAction((event) -> {
 			// Allow the user to continue after a difficulty is selected
 			if (difficultyChoiceBox.getValue() != null) {
-				gameView.startSingleplayer();
+				if (difficultyChoiceBox.getValue().equals("Easy"))
+					gameView.startSingleplayer(DifficultyEnum.EASY);
+				else if (difficultyChoiceBox.getValue().equals("Normal"))
+					gameView.startSingleplayer(DifficultyEnum.NORMAL);
+				else
+					gameView.startSingleplayer(DifficultyEnum.HARD);
 			}
 		});
 		Button backButton = new Button("Back");
@@ -217,6 +222,7 @@ public class BattleshipView extends Application {
 	 * 
 	 * @author Kevin Arguelles
 	 */
+	@SuppressWarnings("unused")
 	private void setupServerMenu() {
 		BorderPane borderPane = serverMenu.getBorderPane();
 		VBox connectionFields = new VBox();

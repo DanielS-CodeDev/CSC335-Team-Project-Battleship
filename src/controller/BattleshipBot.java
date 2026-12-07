@@ -5,6 +5,7 @@ import model.ShipEnum;
 import model.OrientationEnum;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Random;
 
 /**
@@ -168,6 +169,7 @@ public class BattleshipBot {
 			calculateProbes(difficulty);
 			// make random shot, update prevGuess
 			result = randomProbe();
+			System.out.println("Just called randomProbe()");
 			// updates curOrigin if HIT
 			calculateCurOrigin();
 		} else {
@@ -177,7 +179,33 @@ public class BattleshipBot {
 			} 
 			// uses curDirection and prevHit to make next shot on damaged ship
 			result = followUpShot();
+			System.out.println("Just called followUpShot()");
 		}
+		
+		//System.out.println(controller.getBoard(BOTNUM).strHitMap());
+		if(curOrigin == null) {
+			System.out.println("curOrigin is null");
+		} else {
+			System.out.println("curOrigin is " + String.valueOf(curOrigin[0]) + ", " + String.valueOf(curOrigin[1]));
+		}
+		if(prevGuess == null) {
+			System.out.println("prevGuess is null");
+		} else {
+			System.out.println("prevGuess is " + String.valueOf(prevGuess[0]) + ", " + String.valueOf(prevGuess[1]));
+		}
+		if(prevHit == null) {
+			System.out.println("prevHit is null");
+		} else {
+			System.out.println("prevHit is " + String.valueOf(prevHit[0]) + ", " + String.valueOf(prevHit[1]));
+		}
+		if(curDirection == null) {
+			System.out.println("curDirection is null");
+		} else {
+			System.out.println("curDirection is " + curDirection.name());
+		}
+		System.out.println("Shot Result is " + result.name());
+		System.out.println();
+		
 		// update prevHit if needed
 		if(result == ShotResult.HIT || result == ShotResult.SUNK) {
 			prevHit = prevGuess;
@@ -186,9 +214,13 @@ public class BattleshipBot {
 		if(result == ShotResult.SUNK) {
 			// update remainingShipLengths, add the coords of sunk ship to sunkCoords
 			addSunkCoords();
+			System.out.println("These coordinates were just added to sunkCoords");
+			for(int[] coord : sunkCoords) {
+				System.out.println("(" + String.valueOf(coord[0]) + ", " + String.valueOf(coord[1]) + ")");
+			}
 			// update minProbe
 			calculateMinProbe();
-			// update curOrigin if another ship is currently damaged
+			// update curOrigin if another ship is currently damaged, null if no damaged ships
 			calculateCurOrigin();
 		}
 		
@@ -205,7 +237,8 @@ public class BattleshipBot {
 		int shotIndex = random.nextInt(validProbes.size());
 		int[] shotCoords = validProbes.get(shotIndex);
 		prevGuess = shotCoords;
-		return controller.makeShot(BOTNUM, shotCoords[1], shotCoords[0]);
+		// CHECK X AND Y COORDS
+		return controller.makeShot(BOTNUM, shotCoords[0], shotCoords[1]);
 	}
 	
 	/**
@@ -258,6 +291,22 @@ public class BattleshipBot {
 	 */
 	private void calculateProbesNormal() {
 		validProbes = new ArrayList<int[]>();
+		for(int[] coord : getCheckerboard()) {
+			int x = coord[0];
+			int y = coord[1];
+			if(squareIsUnguessed(x, y) && probeIsPossible(x, y)) {
+				int[] toAdd = {x, y};
+				
+				//System.out.println("index value: " + String.valueOf(index));
+				//System.out.println("minProbe value: " + String.valueOf(minProbe));
+				//System.out.println("index % minProbe = " + String.valueOf(index%minProbe));
+				System.out.println("adding: " + String.valueOf(x) + ", " + String.valueOf(y));
+				
+				validProbes.add(toAdd);
+			}
+		}
+		
+		/*
 		int index = 0;
 		for(int i = 0; i < BOARDSIZE; i++) {
 			for(int j = 0; j < BOARDSIZE; j++) {
@@ -266,12 +315,19 @@ public class BattleshipBot {
 					// check is in bounds, unguessed, and could hold a ship in it
 					if(squareIsUnguessed(i, j) && probeIsPossible(i, j)) {
 						int[] toAdd = {i, j};
+						
+						//System.out.println("index value: " + String.valueOf(index));
+						//System.out.println("minProbe value: " + String.valueOf(minProbe));
+						//System.out.println("index % minProbe = " + String.valueOf(index%minProbe));
+						System.out.println("adding: " + String.valueOf(i) + ", " + String.valueOf(j));
+						
 						validProbes.add(toAdd);
 					}	
 				}
 				index++;
 			}
 		}
+		*/
 	}
 	
 	/**
@@ -286,8 +342,9 @@ public class BattleshipBot {
 			for(int j = 0; j < BOARDSIZE; j++) {
 				// check square has ship in it and is unguessed
 				// check that x and y coords work here!
-				if(controller.getBoard(1).getShipGrid().get(i).get(j) != null &&
-						controller.getTrackingBoard(BOTNUM)[i][j] == '-') {
+				//UPDATE changing i and j order
+				if(controller.getBoard(1).getShipGrid().get(j).get(i) != null &&
+						controller.getTrackingBoard(BOTNUM)[j][i] == '-') {
 					int[] toAdd = {i, j};
 					validProbes.add(toAdd);
 				}
@@ -393,7 +450,7 @@ public class BattleshipBot {
 		// update prevGuess
 		prevGuess = coords;
 		// CHECK X AND Y AXIS
-		return controller.makeShot(BOTNUM, coords[1], coords[0]);
+		return controller.makeShot(BOTNUM, coords[0], coords[1]);
 	}
 	
 	
@@ -631,8 +688,9 @@ public class BattleshipBot {
 		ArrayList<ArrayList<BattleshipShip>> grid = controller.getBoard(1).getShipGrid();
 		
 		// get the name and length of ship that was sunk last shot
-		String sunkShip = grid.get(prevGuess[0]).get(prevGuess[1]).getShipName();
-		int sunkShipLen = grid.get(prevGuess[0]).get(prevGuess[1]).getShipLen();
+		// UPDATE changing order of grid coords
+		String sunkShip = grid.get(prevGuess[1]).get(prevGuess[0]).getShipName();
+		int sunkShipLen = grid.get(prevGuess[1]).get(prevGuess[0]).getShipLen();
 		
 		// remove sunkShipLen from remainingShipLengths
 		for(int index = 0; index < remainingShipLengths.size(); index++) {
@@ -647,7 +705,8 @@ public class BattleshipBot {
 			for(int j = 0; j < BOARDSIZE; j++) {
 				int[] coords = {i, j};
 				// if coord belongs to sunk ship, add it to sunkCoords
-				if(grid.get(i).get(j).getShipName().equals(sunkShip)) {
+				// TESTING UPDATE TO i and j order
+				if(grid.get(j).get(i) != null && grid.get(j).get(i).getShipName().equals(sunkShip)) {
 					sunkCoords.add(coords);
 				}
 			}
@@ -663,14 +722,31 @@ public class BattleshipBot {
 	 * if the ship is sunk yet or not.
 	 */
 	private void calculateCurOrigin() {
+		if(difficulty == DifficultyEnum.HARD) {
+			curOrigin = null;
+			return;
+		}
+		
 		char[][] trackingBoard = controller.getTrackingBoard(BOTNUM);
 		for(int i = 0; i < BOARDSIZE; i++) {
 			for(int j = 0; j < BOARDSIZE; j++) {
 				int[] coords = {i, j};
+				
 				// check if square has been hit but not sunk
-				if(trackingBoard[i][j] == 'X' && !sunkCoords.contains(coords)) {
-					curOrigin = coords;
-					return;
+				// UPDATED i and j
+				if(trackingBoard[j][i] == 'X') {
+					//UPDATED contains compares by reference, use equals instead
+					boolean isASunkCoord = false;
+					for(int[] sunkCoord : sunkCoords) {
+						if(Arrays.equals(sunkCoord, coords)) {
+							isASunkCoord = true;
+						}
+					}
+					// only make this curOrigin if it does not belong to a sunk ship
+					if(isASunkCoord == false) {
+						curOrigin = coords;
+						return;
+					}
 				}
 			}
 		}
@@ -697,7 +773,8 @@ public class BattleshipBot {
 	 */
 	private boolean squareIsUnguessed(int x, int y) {
 		if(x >= 0 && x < BOARDSIZE && y >= 0 && y < BOARDSIZE) {
-			if(controller.getTrackingBoard(BOTNUM)[x][y] == '-') {
+			// UPDATED x and y
+			if(controller.getTrackingBoard(BOTNUM)[y][x] == '-') {
 				return true;
 			}
 		}
@@ -714,11 +791,39 @@ public class BattleshipBot {
 	 */
 	private boolean squareIsMissed(int x, int y) {
 		if(x >= 0 && x < BOARDSIZE && y >= 0 && y < BOARDSIZE) {
-			if(controller.getTrackingBoard(BOTNUM)[x][y] == 'O') {
+			// UPDATED x and y
+			if(controller.getTrackingBoard(BOTNUM)[y][x] == 'O') {
 				return true;
 			}
 		}
 		return false;
+	}
+	
+	private ArrayList<int[]> getCheckerboard() {
+		ArrayList<int[]> result = new ArrayList<>();
+		int[] curPoint = {0, 0};
+		while(curPoint[0] < BOARDSIZE) {
+			result.addAll(getDiagonalLine(curPoint[0], curPoint[1]));
+			curPoint[0] += minProbe;
+		}
+		curPoint[0] = 0;
+		curPoint[1] = minProbe;
+		while(curPoint[1] < BOARDSIZE) {
+			result.addAll(getDiagonalLine(curPoint[0], curPoint[1]));
+			curPoint[1] += minProbe;
+		}
+		return result;
+	}
+	
+	private ArrayList<int[]> getDiagonalLine(int x, int y) {
+		ArrayList<int[]> result = new ArrayList<>();
+		while(x < BOARDSIZE && y < BOARDSIZE) {
+			int[] toAdd = {x, y};
+			result.add(toAdd);
+			x++;
+			y++;
+		}
+		return result;
 	}
 	
 }

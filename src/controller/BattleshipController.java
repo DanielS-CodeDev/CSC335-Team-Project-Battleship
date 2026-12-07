@@ -1,9 +1,12 @@
 package controller;
 
 import model.BattleshipModel;
+import model.BattleshipModel.ShotResult;
 
 import java.util.Observer;
+import java.util.Random;
 
+import controller.BattleshipBot.DifficultyEnum;
 import model.BattleshipBoard;
 import model.OrientationEnum;
 import model.ShipEnum;
@@ -66,9 +69,25 @@ public class BattleshipController {
      * @param difficulty the level of difficulty the bot will be
      * @throws IllegalArgumentException if model is null
      */
-    public BattleshipController(BattleshipModel model, BattleshipBot.DifficultyEnum difficulty) {
+    public BattleshipController(BattleshipModel model, DifficultyEnum difficulty) {
     	this(model);
     	this.bot = new BattleshipBot(this, difficulty);
+    }
+    
+    /**
+     * Creates a controller for an existing game against a bot opponent.
+     * 
+     * Pass in a brand new BattleshipModel to start a new game. Use rand to set seed
+     * of Bot's random decisions. 
+     * 
+     * @param model existing game
+     * @param difficulty the level of difficulty the bot will be
+     * @param rand the Random object that bot will use to generate ints
+     * @throws IllegalArgumentException if model is null
+     */
+    public BattleshipController(BattleshipModel model, BattleshipBot.DifficultyEnum difficulty, Random rand) {
+    	this(model);
+    	this.bot = new BattleshipBot(this, difficulty, rand);
     }
     
     /**
@@ -134,7 +153,9 @@ public class BattleshipController {
      * @return outcome of the shot
      */
     public BattleshipModel.ShotResult botMakeShot() {
-    	return bot.botMakeShot();
+    	ShotResult result = bot.botMakeShot();
+    	model.notifyBotChanged();
+    	return result;
     }
 
     /**
