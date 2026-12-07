@@ -104,6 +104,7 @@ public class BattleshipGameView implements Observer {
 	private BattleshipMenu gameMenu;
 	
 	// Turn display
+	boolean isUserReady;
 	boolean isOpponentReady;
 	Label turnText;
 
@@ -139,12 +140,14 @@ public class BattleshipGameView implements Observer {
 	}
 	
 	/**
-	 * Updates the turn indicator using the state of the game.
+	 * Updates the turn indicator using the state of the game.]
+	 * 
+	 * @author Kevin Arguelles
 	 */
 	public void updateTurnIndicator() {
 		if (placementPhase)
 			return;
-		if (!controller.isFleetComplete(userPlayer)) {
+		if (!isUserReady) {
 			turnText.setVisible(false);
 			return;
 		}
@@ -275,7 +278,8 @@ public class BattleshipGameView implements Observer {
 		controller = new BattleshipController(singleplayer, userPlayer);
 		multiplayer = !singleplayer;
 		controller.addObserver(this);
-		
+
+		isUserReady = false;
 		isOpponentReady = false;
 		userWantsRematch = false;
 		opponentWantsRematch = false;
@@ -536,6 +540,8 @@ public class BattleshipGameView implements Observer {
 				Optional<ButtonType> result = overAlert.showAndWait();
 				if (result.isPresent() && result.get() == rematch) {
 					controller.resetGame(!multiplayer, userPlayer);
+					isUserReady = false;
+					isOpponentReady = false;
 					curOrigin = null;
 				    curEnd = null;
 				    setupGameMenu();
@@ -1351,14 +1357,13 @@ public class BattleshipGameView implements Observer {
 		    controller.setPlayerReady(userPlayer);
 		    if (multiplayer) {
 		    	socket.sendMessage(MessageType.READY);
+		    	isUserReady = true;
 		    	updateTurnIndicator();
 			} else {
 		    	controller.botPlaceShips();
 			}
 			// clear buttons from shipBox
 			shipBox.getChildren().clear();
-			if (multiplayer)
-				turnText.setVisible(true);
 		});
 		confirmButton.setAlignment(Pos.CENTER);
 		return confirmButton;
