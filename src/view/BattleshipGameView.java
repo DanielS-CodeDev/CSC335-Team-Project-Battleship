@@ -33,6 +33,9 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
+import javafx.animation.PauseTransition;
+import javafx.scene.Scene;
+import javafx.scene.image.ImageView;
 import model.BattleshipModel;
 import model.BattleshipModel.ShotResult;
 import model.OrientationEnum;
@@ -42,6 +45,7 @@ import network.Message.MessageType;
 import network.MessageSocket;
 import network.Server;
 
+
 /**
  * Represents the Battleship game when the user is playing in singleplayer or
  * multiplayer.
@@ -50,6 +54,7 @@ import network.Server;
  * 
  * @author Kevin Arguelles
  * @author Gabriel Lopez
+ * @author Ethan Semanko
  */
 @SuppressWarnings("deprecation")
 public class BattleshipGameView implements Observer {
@@ -347,7 +352,9 @@ public class BattleshipGameView implements Observer {
 				case MessageType.SUNK:
 					processShotResult(message, true);
 					// Notify player they sunk a ship
-					enemySinkAlert();
+					playAnimation("explosion_sprite_animated.gif", 2.0, () -> {
+                        enemySinkAlert();
+                    });
 					break;
 				case MessageType.DONE: // Player win
 					processShotResult(message, true);
@@ -421,7 +428,9 @@ public class BattleshipGameView implements Observer {
 			case ShotResult.MISS:
 				break;
 			case ShotResult.SUNK:
-				enemySinkAlert();
+				playAnimation("explosion_sprite_animated.gif", 2.0, () -> {
+                    enemySinkAlert();
+                });
 				break;
 			case ShotResult.WIN:
 				gameOverAlert("You won!");
@@ -434,6 +443,7 @@ public class BattleshipGameView implements Observer {
 			case ShotResult.MISS:
 				break;
 			case ShotResult.SUNK:
+				playAnimation("explosion_sprite_animated.gif", 2.0, null);
 				break;
 			case ShotResult.WIN:
 				gameOverAlert("You lost!");
@@ -484,6 +494,7 @@ public class BattleshipGameView implements Observer {
 			break;
 		case ShotResult.SUNK:
 			socket.sendMessage(MessageType.SUNK, coords[0], coords[1]);
+			playAnimation("explosion_sprite_animated.gif", 2.0, null);
 			break;
 		case ShotResult.WIN: // Player loss
 			socket.sendMessage(MessageType.DONE, coords[0], coords[1]);
@@ -1397,5 +1408,60 @@ public class BattleshipGameView implements Observer {
 		// start at 6 to give 5 px inset and account for 1px line. Make a smaller aesthetic circle
 		gc.fillOval(6, 6, 12, 12);
 		
+	}
+	/**
+	 * Displays an animation before performing an additional action.
+	 *
+	 * @author Ethan Semanko
+	 * @param fileName name of the animation file
+	 * @param seconds duration of the animation
+	 * @param onFinished action performed after the animation
+	 */
+	private void playAnimation(String fileName, double seconds,
+	                           Runnable onFinished) {
+
+	    Image gif = new Image("file:src/view/" + fileName);
+
+	    if (gif.isError()) {
+	        gif.getException().printStackTrace();
+
+	        if (onFinished != null) {
+	            onFinished.run();
+	        }
+
+	        return;
+	    }
+
+	    ImageView image = new ImageView(gif);
+
+	    image.setFitWidth(stage.getWidth());
+	    image.setFitHeight(stage.getHeight());
+	    image.setPreserveRatio(true);
+
+	    Stage popup = new Stage();
+	    popup.initOwner(stage);
+	    popup.initStyle(javafx.stage.StageStyle.UNDECORATED);
+
+	    StackPane root = new StackPane(image);
+
+	    popup.setScene(new Scene(root, stage.getWidth(),
+	            stage.getHeight()));
+
+	    popup.setX(stage.getX());
+	    popup.setY(stage.getY());
+	    popup.show();
+
+	    PauseTransition pause =
+	            new PauseTransition(Duration.seconds(seconds));
+
+	    pause.setOnFinished(event -> {
+	        popup.close();
+
+	        if (onFinished != null) {
+	            onFinished.run();
+	        }
+	    });
+
+	    pause.play();
 	}
 }
