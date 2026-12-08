@@ -4,7 +4,7 @@ Copyright © 2026 Daniel Shapiro, Ethan Semanko, Gabriel Lopez and Kevin Arguell
 This work is licensed under the Creative	Commons Attribution-NonCommercial 4.0
 International License (CC BY-NC 4.0).
 
-#<u>Setup and Run Instructions:</u>
+**Setup and Run Instructions:**
 
 The following instructions assume that you have downloaded JavaFx, have the IDE Eclipse installed and have JavaFx imported into Eclipse. 
 
@@ -34,7 +34,7 @@ Each terminal will get their own instance of the game window. You will be prompt
 
 ---------------------------------------------------------------------------------------------------------------------
 
-#<u>How to Play the Game</u>
+**How to Play the Game**
 
 <u>Multiplayer:</u><br>
 One instance clicks “Host Game” while the other instance clicks “Join Game”. The instance that clicked “Join Game” is prompted to enter an IP Address. The Hoster instance defaults to the local machine so the joiner instance can type in “localhost” (not case sensitive) or “127.0.0.1”.
@@ -62,7 +62,7 @@ Once you have WON or LOST you will be prompted with a popup either to “Rematch
 
 ---------------------------------------------------------------------------------------------------------------------
 
-#<u>Wow Factor Explanation:</u>
+**Wow Factor Explanation:**
 
 The Wow Factor is a Singleplayer mode against a bot of varying levels of difficulty. The three levels are:
 - <u>EASY:</u> makes random guesses but once the bot gets a hit then it hunts for neighboring squares
@@ -73,7 +73,7 @@ The Wow Factor is a Singleplayer mode against a bot of varying levels of difficu
 
 ---------------------------------------------------------------------------------------------------------------------
 
-#<u>Further Overview of other features:</u>
+**Further Overview of other features:**
 
 - If one instance is already hosting on the machine and another tries to host as well it will force that instance back to the start screen. 
 - If either instance for multiplayer exits the game early the game notifies the other instance and puts that instance back to the start menu. The same applies if once instance types CTRL-C in their terminal. 
@@ -81,7 +81,7 @@ The Wow Factor is a Singleplayer mode against a bot of varying levels of difficu
 
 ---------------------------------------------------------------------------------------------------------------------
 
-#<u>Test Case Coverage Report:</u>
+**Test Case Coverage Report:**
 
 All of the test files state what they test like important rules, edge cases, invalid inputs, and persistence behavior.
 Here is the full test suite code coverage (excludes Networking and GUI code):<br>
@@ -106,7 +106,7 @@ The test suite are:<br>
 
 ---------------------------------------------------------------------------------------------------------------------
 
-#<u>All Meeting Notes:</u>
+**All Meeting Notes:**
 
 <u><b>Here is the overview notes for meeting one:</b></u><br>
 
@@ -446,7 +446,7 @@ N/A the project is done
 
 ---------------------------------------------------------------------------------------------------------------------
 
-#<u>Asset and Strategy Credits:</u>
+**Asset and Strategy Credits:**
 
 <u>We got the ship sprites from this website:</u><br>
 https://opengameart.org/content/sea-warfare-set-ships-and-more
@@ -460,7 +460,7 @@ For the Normal level of the wow factor we used the strategy that Mark Rober laid
 https://www.youtube.com/watch?v=26P1KyvrmjI (12:43 - 13:37)
 
 ---------------------------------------------------------------------------------------------------------------------
-#<u>Video & Presentation:</u><br>
+**Video & Presentation:**
 
 <u>Slide Show Presentation:</u> https://docs.google.com/presentation/d/17nyQoCO3kzYFibOm0ZhILyr_Nkv6ZHlF8IrM3AFxWKU/edit?slide=id.h5cd7a83a8a6e2c6d_0_110#slide=id.h5cd7a83a8a6e2c6d_0_110
 <br>
