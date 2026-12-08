@@ -128,7 +128,8 @@ public class BattleshipGameView implements Observer {
 	private boolean userWantsRematch;
 	private boolean opponentWantsRematch;
 	
-	private boolean onExitPopup = false;
+	private boolean disconnectHandled;
+	private boolean onExitPopup;
 	
 	// Functional interface to return to a menu "on exiting a game"
 	private Runnable onExit;
@@ -289,6 +290,8 @@ public class BattleshipGameView implements Observer {
 		userWantsRematch = false;
 		opponentWantsRematch = false;
 		
+		onExitPopup = false;
+		disconnectHandled = false;
 		// Game UI setup
 		curOrigin = null;
 	    curEnd = null;
@@ -311,6 +314,8 @@ public class BattleshipGameView implements Observer {
 			userWantsRematch = false;
 	        opponentWantsRematch = false;
 			controller.resetGame(!multiplayer, userPlayer);
+			onExitPopup = false;
+			disconnectHandled = false;
 			curOrigin = null;
 		    curEnd = null;
 		    setupGameMenu();
@@ -367,8 +372,9 @@ public class BattleshipGameView implements Observer {
 					break;
 				case MessageType.DISCONNECT:
 				case MessageType._DROPOUT:
-					if (onExitPopup)
+					if (disconnectHandled)
 						return;
+					disconnectHandled = true;
 					multiplayerDisconnect();
 					// Put the exit code in the event queue to it runs on the
 					// right thread
@@ -378,11 +384,11 @@ public class BattleshipGameView implements Observer {
 						    new Alert(AlertType.INFORMATION,
 						    		"Your opponent left the game.");
 						disconnectAlert.setOnHidden(e -> {
-						onExitPopup = false;
-						if (onExit != null) {
-							onExit.run();
-						}
-						});
+							onExitPopup = false;
+							if (onExit != null) {
+								onExit.run();
+							}
+							});
 						disconnectAlert.show();
 					});
 					break;
