@@ -129,6 +129,7 @@ public class BattleshipGameView implements Observer {
 	private boolean opponentWantsRematch;
 	
 	private boolean disconnectHandled;
+	private boolean onExitPopup;
 	
 	// Functional interface to return to a menu "on exiting a game"
 	private Runnable onExit;
@@ -288,6 +289,7 @@ public class BattleshipGameView implements Observer {
 		userWantsRematch = false;
 		opponentWantsRematch = false;
 		
+		onExitPopup = false;
 		disconnectHandled = false;
 		// Game UI setup
 		curOrigin = null;
@@ -311,6 +313,7 @@ public class BattleshipGameView implements Observer {
 			userWantsRematch = false;
 	        opponentWantsRematch = false;
 			controller.resetGame(!multiplayer, userPlayer);
+			onExitPopup = false;
 			disconnectHandled = false;
 			curOrigin = null;
 		    curEnd = null;
@@ -325,13 +328,9 @@ public class BattleshipGameView implements Observer {
 	 */
 	@SuppressWarnings("unused")
 	private void startGamePoller() {
-		
 		// Setup consumer for the blocking queue
 		poller = new Timeline(new KeyFrame(Duration.millis(50), (event) -> {
 			Message message;
-			
-			// Should we close socket
-			boolean otherside_dropped_out = false;
 			while ((message = socket.readMessage()) != null) {
 				System.out.println("Read message: " + message.getType().name());
 				
@@ -370,28 +369,21 @@ public class BattleshipGameView implements Observer {
 					opponentWantsRematch = true;
 					checkRematch();
 					break;
-					
-				// Side still alive gets a TCP Fin message (EOF)
-				// Need to shut down but nothing to disconnect
-				case MessageType._DROPPED_DISCONNECT:
-					otherside_dropped_out = true;
-					// intentional dropthrough to next case
-					
-				case MessageType.DISCONNECT:	
+				case MessageType.DISCONNECT:
+				case MessageType._DROPOUT:
 					if (disconnectHandled)
 						return;
 					disconnectHandled = true;
-					
-					if (!otherside_dropped_out) {
-						multiplayerDisconnect();
-					}
+					multiplayerDisconnect();
 					// Put the exit code in the event queue to it runs on the
 					// right thread
+					onExitPopup = true;
 					Platform.runLater(() -> {
 						Alert disconnectAlert = 
 						    new Alert(AlertType.INFORMATION,
 						    		"Your opponent left the game.");
 						disconnectAlert.setOnHidden(e -> {
+							onExitPopup = false;
 							if (onExit != null) {
 								onExit.run();
 							}
@@ -399,7 +391,6 @@ public class BattleshipGameView implements Observer {
 						disconnectAlert.show();
 					});
 					break;
-					
 				default:
 					break;
 				}
@@ -578,14 +569,17 @@ public class BattleshipGameView implements Observer {
 			return;
 		}
 		// Multiplayer handler
+		onExitPopup = true;
 		Platform.runLater(() -> {
 			Optional<ButtonType> result = overAlert.showAndWait();
 			if (result.isPresent() && result.get() == rematch) {
+				onExitPopup = false;
 				userWantsRematch = true;
 				socket.sendMessage(MessageType.REMATCH);
 				checkRematch();
 			} else { // QUIT
 				multiplayerDisconnect();
+				onExitPopup = false;
 				if (onExit != null) {
 					onExit.run();
 				}
