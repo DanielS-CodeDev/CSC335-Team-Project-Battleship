@@ -24,7 +24,7 @@ public class BattleshipShip {
 	 * Hold's the single point 'origin' that the ship is anchored at.
 	 * 
 	 * <p>The origin point is always mapped to the 0th index of the
-	 * {@link #spotHit} array. The origin should always be an end of a ship and
+	 * {@link #spotsHit} array. The origin should always be an end of a ship and
 	 * never the middle of a ship.</p>
 	 */
 	private int[] originPoint;

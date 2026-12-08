@@ -9,7 +9,7 @@ import model.OrientationEnum;
 import model.ShipEnum;
 
 /**
- * Test's the {@link model.BattleshipBoard} & {@link model.BattleshipShip}
+ * Test's the {@link model.BattleshipBoard} and {@link model.BattleshipShip}
  * classes.
  * 
  * <p>Both classes have 100% code coverage as of 11/17/26.</p>
@@ -331,7 +331,7 @@ public class BattleshipBoardAndShipTest {
 	
 	/**
 	 * Test Case 6: Test's the
-	 * {@link model.BattleShipBoard#placeShip(ShipEnum, int[], direction}
+	 * {@link model.BattleshipBoard#placeShip(ShipEnum, int[], OrientationEnum)}
 	 * method when a new ship wants to be placed on top of another.
 	 * @author Daniel Shapiro
 	 */
@@ -360,7 +360,7 @@ public class BattleshipBoardAndShipTest {
 	
 	/**
 	 * Test Case 6.1:Test's the
-	 * {@link model.BattleShipBoard#placeShip(ShipEnum, int[], direction}
+	 * {@link model.BattleshipBoard#placeShip(ShipEnum, int[], OrientationEnum)}
 	 * method when a ship of the same name wants to be placed somewhere new.
 	 * @author Daniel Shapiro
 	 */
@@ -389,7 +389,7 @@ public class BattleshipBoardAndShipTest {
 	
 	/**
 	 * Test Case 6.2:Test's the
-	 * {@link model.BattleShipBoard#placeShip(ShipEnum, int[], direction}
+	 * {@link model.BattleshipBoard#placeShip(ShipEnum, int[], OrientationEnum)}
 	 * method when 5 different ships do not overlap and are different.
 	 * @author Daniel Shapiro
 	 */
@@ -429,7 +429,7 @@ public class BattleshipBoardAndShipTest {
 	
 	/**
 	 * Test Case 6.3:Test's the
-	 * {@link model.BattleShipBoard#placeShip(ShipEnum, int[], direction}
+	 * {@link model.BattleshipBoard#placeShip(ShipEnum, int[], OrientationEnum)}
 	 * with all 4 directions and all ships are placed on the board.
 	 * 
 	 * @author Daniel Shapiro
@@ -470,7 +470,7 @@ public class BattleshipBoardAndShipTest {
 	
 	/**
 	 * Test Case 6.4:Test's the
-	 * {@link model.BattleShipBoard#placeShip(ShipEnum, int[], direction}
+	 * {@link model.BattleshipBoard#placeShip(ShipEnum, int[], OrientationEnum)}
 	 * when collision is tested, same ship name moves and a ship moves where an
 	 * old ship was. 
 	 * 
@@ -511,7 +511,7 @@ public class BattleshipBoardAndShipTest {
 	}
 	
 	/**
-	 * Test Case 7:Test's the {@link model.BattleShipBoard#printHitMap()} when
+	 * Test Case 7:Test's the {@link model.BattleshipBoard#strHitMap()} when
 	 * there have been no guesses made towards the opponents board.
 	 * 
 	 * @author Daniel Shapiro
@@ -527,7 +527,7 @@ public class BattleshipBoardAndShipTest {
 	}
 	
 	/**
-	 * Test Case 8:Test's the {@link model.BattleShipBoard#getHitMap()} when
+	 * Test Case 8:Test's the {@link model.BattleshipBoard#getHitMap()} when
 	 * there have been no guesses made towards the opponents board.
 	 * 
 	 * @author Daniel Shapiro
@@ -551,7 +551,7 @@ public class BattleshipBoardAndShipTest {
 	}
 	
 	/**
-	 * Test Case 9: Test's the {@link model.BattleShipBoard#getShipGrid()} when
+	 * Test Case 9: Test's the {@link model.BattleshipBoard#getShipGrid()} when
 	 * there have been no ships placed on the board.
 	 * 
 	 * @author Daniel Shapiro
@@ -579,7 +579,7 @@ public class BattleshipBoardAndShipTest {
 	}
 	
 	/**
-	 * Test Case 10: Test's the {@link model.BattleShipBoard#getCellStr(int[])} 
+	 * Test Case 10: Test's the {@link model.BattleshipShip#getCellStr(int[])} 
 	 * when a hit occurs at that coordinate.
 	 * 
 	 * <p>Orientation of the ship does not affect test case.</p>
@@ -600,7 +600,7 @@ public class BattleshipBoardAndShipTest {
 	
 	/**
 	 * Test Case 10.1: Test's the
-	 * {@link model.BattleShipBoard#getCellStr(int[])} when a cell has not be
+	 * {@link model.BattleshipShip#getCellStr(int[])} when a cell has not be
 	 * hit yet.
 	 * 
 	 * <p>Orientation of the ship does not affect test case.</p>

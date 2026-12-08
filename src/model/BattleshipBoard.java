@@ -326,8 +326,8 @@ public class BattleshipBoard {
 	 * Creates a String representation of the {@link #shipGrid} board to the
 	 * terminal, this method is used for debugging and unit testing.
 	 * 
-	 * <p>Calls the {@link model.BattleShipship#getCellStr} to get the current
-	 * cell of the ship's String.</p>
+	 * <p>Calls the {@link model.BattleshipShip#getCellStr(int[])} to get
+	 * the current cell of the ship's String.</p>
 	 * 
 	 * @author Daniel Shapiro
 	 * @return A String representation of the current state of the

@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  * @author Gabriel Lopez
  */
 
-class BattleshipBotTest {
+public class BattleshipBotTest {
 
 	/** Controller used for testing. */
     private BattleshipController controller;

@@ -12,7 +12,7 @@ import network.Message.MessageType;
  * @author Daniel Shapiro
  * @version 1.0
  */
-class MessageTest {
+public class MessageTest {
 	
 	/**
 	 * Test Case 1: Test's the getType method for every type of message.

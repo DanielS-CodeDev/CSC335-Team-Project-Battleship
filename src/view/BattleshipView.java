@@ -99,6 +99,7 @@ public class BattleshipView extends Application {
 		// Start at main menu
 		mainMenu.switchTo();
 		stage.show();
+		stage.setResizable(false);
 	}
 	
 	/// All the methods below set up the UI for every menu aside from the game
