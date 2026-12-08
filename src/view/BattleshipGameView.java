@@ -237,7 +237,6 @@ public class BattleshipGameView implements Observer {
 		stage.setOnCloseRequest((event) -> {
 			if (!multiplayer) 
 				return;
-			socket.sendMessage(MessageType.DISCONNECT);
 			try {
 				socket.closeConnection();
 			} catch (IOException e) {
@@ -520,7 +519,6 @@ public class BattleshipGameView implements Observer {
 		poller.stop();
 		multiplayer = false;
 		try {
-			socket.sendMessage(MessageType.DISCONNECT);
 			socket.closeConnection();
 		} catch (IOException e) {
 			e.printStackTrace();
