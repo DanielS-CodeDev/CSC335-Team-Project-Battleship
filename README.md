@@ -88,7 +88,7 @@ Here is the full test suite code coverage (excludes Networking and GUI code):<br
 <br>
 File name with the code coverage:<br><br>
 Message.java         - 100.0%<br>
-BattleshipModel.java - 96.6%<br>
+BattleshipModel.java - 96.7%<br>
 BattleshipBoard.java - 97.9%<br>
 BattleshipShip.java  - 100.0%<br>
 OrientationEnum.java - 100.0%<br>
