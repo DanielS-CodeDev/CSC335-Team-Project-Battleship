@@ -309,4 +309,13 @@ public class BattleshipController {
         	this.bot = new BattleshipBot(this, difficulty);
         }
     }
+    
+    /**
+     * Getter for controller bot field.
+     * @returns Returns this controller's instance of the singleplayer bot it
+     * is using. Null if not in singleplayer.
+     */
+    public BattleshipBot getBot() {
+    	return this.bot;
+    }
 }
