@@ -325,9 +325,13 @@ public class BattleshipGameView implements Observer {
 	 */
 	@SuppressWarnings("unused")
 	private void startGamePoller() {
+		
 		// Setup consumer for the blocking queue
 		poller = new Timeline(new KeyFrame(Duration.millis(50), (event) -> {
 			Message message;
+			
+			// Should we close socket
+			boolean otherside_dropped_out = false;
 			while ((message = socket.readMessage()) != null) {
 				System.out.println("Read message: " + message.getType().name());
 				
@@ -366,12 +370,21 @@ public class BattleshipGameView implements Observer {
 					opponentWantsRematch = true;
 					checkRematch();
 					break;
-				case MessageType.DISCONNECT:
-				case MessageType._DROPOUT:
+					
+				// Side still alive gets a TCP Fin message (EOF)
+				// Need to shut down but nothing to disconnect
+				case MessageType._DROPPED_DISCONNECT:
+					otherside_dropped_out = true;
+					// intentional dropthrough to next case
+					
+				case MessageType.DISCONNECT:	
 					if (disconnectHandled)
 						return;
 					disconnectHandled = true;
-					multiplayerDisconnect();
+					
+					if (!otherside_dropped_out) {
+						multiplayerDisconnect();
+					}
 					// Put the exit code in the event queue to it runs on the
 					// right thread
 					Platform.runLater(() -> {
@@ -386,6 +399,7 @@ public class BattleshipGameView implements Observer {
 						disconnectAlert.show();
 					});
 					break;
+					
 				default:
 					break;
 				}

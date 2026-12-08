@@ -161,7 +161,8 @@ public class Connection {
 				// The previous message was a DISCONNECT so we are fine
 				// Output stream only shuts down when main thread 
 				// reads DISCONNECT
-				this.inputQueue.offer(new Message(MessageType._DROPOUT, -1,-1));
+				this.inputQueue.offer(new Message(MessageType._DROPPED_DISCONNECT, -1,-1));
+				System.out.println("EOF");
 				break;
 			}
 

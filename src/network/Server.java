@@ -77,7 +77,13 @@ public class Server implements MessageSocket {
 		this.serverSocketObj = new ServerSocket(this.portNum);
 		
 		// Accept a possible connection with a client
-		this.connectionSocket = this.serverSocketObj.accept();
+		try {
+			this.connectionSocket = this.serverSocketObj.accept();
+		}
+		catch (java.net.SocketException e) {
+			System.out.println("Socket Exception in Server");
+			//return;
+		}
 		
 		// Create the input and output streams for the msg objects
 		this.objOutputStream = new ObjectOutputStream(
@@ -89,6 +95,7 @@ public class Server implements MessageSocket {
 		this.connectionObj = new Connection(objInputStream, objOutputStream);
 		
 		madeConnection = true;
+		this.serverSocketObj.close(); // close server socket to stop listening
 	}
 	
 	/**

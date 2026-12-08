@@ -56,7 +56,8 @@ public class Message implements Serializable {
 		// NON-USER sent messages, only for the I/O threads
 		
 		_DROPOUT,	// Occurs when connection dropped (CTRL-C)
-		_ENDSENDER	// send to output thread to end the output thread
+		_ENDSENDER,	// send to output thread to end the output thread
+		_DROPPED_DISCONNECT
 	}
 	
 	/**

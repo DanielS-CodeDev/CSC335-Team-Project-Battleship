@@ -443,3 +443,26 @@ N/A
 **What will each team member work on next?**
 **(What will you work on next?)**<br>
 N/A the project is done
+
+---------------------------------------------------------------------------------------------------------------------
+
+#<u>Asset and Strategy Credits:</u>
+
+<u>We got the ship sprites from this website:</u><br>
+https://opengameart.org/content/sea-warfare-set-ships-and-more
+We used the ShipBattleshipHull.png, ShipCarrierHull.png, ShipCruiserHull.png, ShipDestroyerHull.png, ShipPatrolHull.png, ShipSubMarineHull.png.<br><br>
+
+<u>Explosion Animation:</u><br>
+https://www.deviantart.com/tatmione/art/Explosion-Sprite-Animated---Game-Art-556964326
+We used this Explosion Sprite Animated - Game Art by Tatmione on DeviantArt
+
+For the Normal level of the wow factor we used the strategy that Mark Rober laid out in his Youtube video “I Solved Every Board Game”.
+https://www.youtube.com/watch?v=26P1KyvrmjI (12:43 - 13:37)
+
+---------------------------------------------------------------------------------------------------------------------
+#<u>Video & Presentation:</u><br>
+
+<u>Slide Show Presentation:</u> https://docs.google.com/presentation/d/17nyQoCO3kzYFibOm0ZhILyr_Nkv6ZHlF8IrM3AFxWKU/edit?slide=id.h5cd7a83a8a6e2c6d_0_110#slide=id.h5cd7a83a8a6e2c6d_0_110
+<br>
+<br>
+<u>Video Demo:</u>  https://www.youtube.com/watch?v=ktJvQ44iHtc 
