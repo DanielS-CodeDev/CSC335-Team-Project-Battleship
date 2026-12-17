@@ -1,5 +1,9 @@
 # Battleship
 
+Copyright © 2026 Daniel Shapiro, Ethan Semanko, Gabriel Lopez and Kevin Arguelles
+This work is licensed under the Creative	Commons Attribution-NonCommercial 4.0
+International License (CC BY-NC 4.0).
+
 **Setup and Run Instructions:**
 
 The following instructions assume that you have downloaded JavaFx, have the IDE Eclipse installed and have JavaFx imported into Eclipse. 
