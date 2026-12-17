@@ -466,3 +466,14 @@ https://www.youtube.com/watch?v=26P1KyvrmjI (12:43 - 13:37)
 <br>
 <br>
 <u>Video Demo:</u>  https://www.youtube.com/watch?v=ktJvQ44iHtc 
+
+---------------------------------------------------------------------------------------------------------------------
+**Notes on the Threading Graceful Disconnect:**
+
+<img width="1145" height="624" alt="mail google" src="https://github.com/user-attachments/assets/6c643d3d-6749-427a-80f9-4a84a7453c44" />
+
+<img width="1145" height="704" alt="mail google" src="https://github.com/user-attachments/assets/0900da0c-f7a8-47f2-8196-3637ae27097f" />
+
+<img width="1145" height="561" alt="mail google" src="https://github.com/user-attachments/assets/54e5ece3-8272-4159-8f8f-aab7bef8b5a5" />
+
+
