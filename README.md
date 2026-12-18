@@ -462,7 +462,7 @@ https://www.youtube.com/watch?v=26P1KyvrmjI (12:43 - 13:37)
 ---------------------------------------------------------------------------------------------------------------------
 **Video & Presentation:**
 
-<u>Slide Show Presentation:</u> https://docs.google.com/presentation/d/17nyQoCO3kzYFibOm0ZhILyr_Nkv6ZHlF8IrM3AFxWKU/edit?slide=id.h5cd7a83a8a6e2c6d_0_110#slide=id.h5cd7a83a8a6e2c6d_0_110
+<u>Slide Show Presentation:</u> https://docs.google.com/presentation/d/10YWhCMA0Sh9wiZ1MHJUpuq2jnTLr1ktKMXr9qMaYWos/edit?usp=sharing
 <br>
 <br>
 <u>Video Demo:</u>  https://www.youtube.com/watch?v=ktJvQ44iHtc 
